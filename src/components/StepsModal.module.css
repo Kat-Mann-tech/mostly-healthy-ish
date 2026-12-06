@@ -1,0 +1,34 @@
+
+.target {
+  color: #697762;
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 9px;
+  background: #DCE4C8;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: #40543A;
+  border-radius: 20px;
+  transition: width 0.25s ease;
+}
+
+.progressText {
+  color: #40543A;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 5px 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressFill {
+    transition: none;
+  }
+}

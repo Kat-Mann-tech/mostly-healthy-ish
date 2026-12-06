@@ -1,0 +1,66 @@
+.card {
+  background-color: var(--color-forest);
+  color: var(--color-cream);
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card h2 {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ringContainer {
+  position: relative;
+  width: 100%;
+  max-width: 200px;
+  margin: auto;
+}
+
+.ring {
+  display: block;
+  width: 100%;
+}
+
+.track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 12;
+}
+
+.progress {
+  fill: none;
+  stroke: var(--color-matcha);
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.ringText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.ringText strong {
+  font-size: 36px;
+  line-height: 1.2;
+}
+
+.ringText span {
+  font-size: 13px;
+  color: var(--color-matcha);
+}
+
+.remaining {
+  text-align: center;
+  font-size: 14px;
+}

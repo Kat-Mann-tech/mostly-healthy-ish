@@ -1,0 +1,192 @@
+
+.authPage {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  gap: 32px;
+  background-color: #F5F4DF;
+}
+
+.brand {
+  text-align: center;
+}
+
+.mostly {
+  display: block;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 26px;
+  color: #40543A;
+}
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: clamp(36px, 8vw, 56px);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -2px;
+  line-height: 1.2;
+  color: #40543A;
+}
+
+.logo span {
+  color: #B83346;
+}
+
+.tagline {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  background-color: white;
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: 0 4px 20px rgba(64, 84, 58, 0.06);
+}
+
+.card h1 {
+  font-size: 30px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 14px;
+  color: #697762;
+  margin-bottom: 24px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #D6D9C3;
+  border-radius: 10px;
+  background-color: white;
+  font-family: inherit;
+  font-size: 16px;
+  color: #40543A;
+}
+
+.field input:focus {
+  outline: 2px solid #C7D49A;
+  border-color: #40543A;
+}
+
+.passwordWrapper {
+  position: relative;
+}
+
+.passwordWrapper input {
+  padding-right: 48px;
+}
+
+.passwordToggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  background: none;
+  border: none;
+  color: #40543A;
+  cursor: pointer;
+}
+
+.forgotPassword {
+  text-align: right;
+  font-size: 13px;
+  color: #B83346;
+  font-weight: 600;
+}
+
+.submitButton {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background-color: #B83346;
+  color: white;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.submitButton:hover {
+  background-color: #9C293A;
+}
+
+.submitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 14px;
+}
+
+.footer a {
+  color: #B83346;
+  font-weight: 600;
+}
+
+.error {
+  padding: 12px;
+  border-radius: 8px;
+  background-color: #FBE8EC;
+  color: #9C293A;
+  font-size: 13px;
+}
+
+.success {
+  padding: 16px;
+  border-radius: 10px;
+  background-color: #E8EED6;
+  color: #40543A;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .authPage {
+    padding: 24px 16px;
+    gap: 24px;
+  }
+
+  .card {
+    padding: 24px;
+  }
+
+  .card h1 {
+    font-size: 26px;
+  }
+}

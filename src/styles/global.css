@@ -1,0 +1,96 @@
+
+:root {
+  /* Brand colours */
+  --color-forest: #40543A;
+  --color-matcha: #C7D49A;
+  --color-cherry: #B83346;
+  --color-blush: #F4B7C2;
+  --color-cream: #F5F4DF;
+  --color-white: #FFFFFF;
+
+  /* Functional colours */
+  --color-background: var(--color-cream);
+  --color-text: var(--color-forest);
+  --color-primary: var(--color-cherry);
+  --color-secondary: var(--color-matcha);
+  --color-border: #D6D9C3;
+  --color-text-muted: #697762;
+
+  /* Typography */
+--font-brand: Georgia, serif;
+--font-heading: 'Playfair Display', Georgia, serif;
+--font-body: 'DM Sans', sans-serif;
+
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(64, 84, 58, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--color-cherry);
+  outline-offset: 3px;
+}
+
+#root {
+  min-height: 100vh;
+}

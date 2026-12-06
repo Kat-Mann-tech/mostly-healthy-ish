@@ -1,0 +1,126 @@
+
+.libraryList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.libraryItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #E5E7DC;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+
+.foodInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.foodInfo strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #40543A;
+}
+
+.foodInfo span {
+  font-size: 12px;
+  color: #697762;
+}
+
+.foodCount {
+  font-size: 12px;
+  color: #697762;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.editButton,
+.deleteButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.editButton {
+  background: #F5F4DF;
+  color: #40543A;
+}
+
+.editButton:hover {
+  background: #E8EED6;
+}
+
+.deleteButton {
+  background: #FBE8EC;
+  color: #B83346;
+}
+
+.deleteButton:hover {
+  background: #F4B7C2;
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  color: #40543A;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 0;
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+.infoBox {
+  background: #F5F4DF;
+  color: #697762;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.success {
+  background: #E8EED6;
+  color: #40543A;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .libraryItem {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .actions {
+    gap: 4px;
+  }
+
+  .editButton,
+  .deleteButton {
+    width: 34px;
+    height: 38px;
+  }
+}

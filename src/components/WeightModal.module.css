@@ -1,0 +1,30 @@
+
+.weightGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.removeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #B83346;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.removeButton:hover {
+  background: #FBE8EC;
+}
+
+.removeButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

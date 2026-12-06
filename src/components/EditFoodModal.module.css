@@ -1,0 +1,23 @@
+
+.mealSelect {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #D6D9C3;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #40543A;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.mealSelect:focus {
+  outline: 2px solid #C7D49A;
+  border-color: #40543A;
+}
+
+.mealSelect:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

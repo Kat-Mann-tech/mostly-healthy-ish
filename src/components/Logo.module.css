@@ -1,0 +1,42 @@
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--color-forest);
+}
+
+.mostly {
+  font-family: var(--font-brand);
+  font-size: 32px;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.wordmark {
+  font-family: var(--font-brand);
+  font-size: clamp(36px, 9vw, 72px);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.accent {
+  color: var(--color-cherry);
+}
+
+.tagline {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.6;
+  margin-top: 24px;
+}
+
+.compact .mostly {
+  font-size: 15px;
+}
+
+.compact .wordmark {
+  font-size: 30px;
+}

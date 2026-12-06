@@ -1,0 +1,45 @@
+
+.durationGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.durationGrid input {
+  width: 100%;
+  min-width: 0;
+}
+
+.select,
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #DCE4C8;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: #40543A;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.select {
+  cursor: pointer;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 85px;
+}
+
+.select:focus,
+.textarea:focus {
+  outline: 2px solid #C7D49A;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .durationGrid {
+    gap: 8px;
+  }
+}

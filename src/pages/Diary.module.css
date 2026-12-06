@@ -1,0 +1,874 @@
+
+.diary {
+  width: 100%;
+  max-width: 1100px;
+  min-width: 0;
+  margin: 0 auto;
+  color: #40543A;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.diary * {
+  box-sizing: border-box;
+}
+
+/* Page header */
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pageHeader h1 {
+  font-size: 32px;
+  margin-bottom: 6px;
+}
+
+.pageHeader p {
+  font-size: 15px;
+  color: #697762;
+}
+
+.todayButton {
+  border: 1px solid #40543A;
+  background: transparent;
+  color: #40543A;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Date navigation */
+
+.dateNavigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #FFFFFF;
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.dateArrow,
+.calendarButton {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  background: #F5F4DF;
+  color: #40543A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dateArrow:hover,
+.calendarButton:hover {
+  background: #E8EED6;
+}
+
+.dateDetails {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.dateDetails strong {
+  font-size: 17px;
+}
+
+.dateDetails span {
+  font-size: 13px;
+  color: #697762;
+}
+
+.calendarButton {
+  position: relative;
+  overflow: hidden;
+}
+
+.calendarButton input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.calendarButton input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Nutrition summary */
+
+.nutritionSummary {
+  background: #40543A;
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.summaryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.dayStatus {
+  background: rgba(255, 255, 255, 0.12);
+  color: #E8EED6;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.calorieNumbers {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.calorieNumbers strong {
+  font-size: 38px;
+  font-weight: 700;
+}
+
+.calorieNumbers span {
+  color: #DCE7CE;
+  font-size: 15px;
+}
+
+.calorieNumbers .remaining {
+  font-size: 13px;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: #C7D49A;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.nutrientGrid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(100px, 1fr)
+  );
+  gap: 16px;
+  padding-top: 4px;
+}
+
+.nutrient {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.nutrient span {
+  font-size: 12px;
+  color: #C7D49A;
+}
+
+.nutrient strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.nutrient small {
+  color: #F4B7C2;
+  font-size: 11px;
+}
+
+/* Meal cards */
+
+.mealGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.mealCard {
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 22px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 3px 12px rgba(64, 84, 58, 0.04);
+}
+
+.mealHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mealTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mealTitle h2 {
+  font-size: 19px;
+}
+
+.mealIcon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #E8EED6;
+  color: #40543A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mealHeader > span {
+  font-size: 13px;
+  color: #697762;
+  white-space: nowrap;
+}
+
+.foodList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.emptyMeal {
+  color: #697762;
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+.foodEntry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #E5E7DC;
+}
+
+.foodEntry:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.foodEntry > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.foodEntry strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.foodEntry > strong {
+  white-space: nowrap;
+}
+
+.foodEntry span {
+  font-size: 12px;
+  color: #697762;
+}
+
+.addFoodButton {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid #E5E7DC;
+  padding: 14px 0 0;
+  color: #B83346;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Daily activity */
+
+.activityCard {
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.activityCard h2 {
+  font-size: 21px;
+}
+
+.activityRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #E5E7DC;
+}
+
+.activityRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.activityRow svg {
+  flex-shrink: 0;
+}
+
+.activityRow span {
+  flex: 1;
+  font-size: 14px;
+}
+
+.activityRow strong {
+  font-size: 14px;
+  font-weight: 500;
+  text-align: right;
+}
+
+/* Complete day */
+
+.completeButton {
+  width: 100%;
+  background: #B83346;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12px;
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.completeButton:disabled,
+.addFoodButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Loading and errors */
+
+.status {
+  color: #697762;
+  font-size: 14px;
+  padding: 16px 0;
+}
+
+.error {
+  background: #FBE8EC;
+  color: #9C293A;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.diary button:focus-visible,
+.calendarButton:focus-within {
+  outline: 3px solid #C7D49A;
+  outline-offset: 3px;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+  .diary {
+    gap: 16px;
+    padding-bottom: 16px;
+  }
+
+  .pageHeader h1 {
+    font-size: 27px;
+  }
+
+  .dateNavigation {
+    padding: 12px;
+    gap: 6px;
+  }
+
+  .dateArrow,
+  .calendarButton {
+    width: 34px;
+    height: 36px;
+  }
+
+  .dateDetails strong {
+    font-size: 15px;
+  }
+
+  .dateDetails span {
+    font-size: 11px;
+  }
+
+  .nutritionSummary {
+    padding: 20px;
+    border-radius: 16px;
+    gap: 15px;
+  }
+
+  .calorieNumbers strong {
+    font-size: 32px;
+  }
+
+  .calorieNumbers span {
+    font-size: 13px;
+  }
+
+  .nutrientGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .mealGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .mealCard {
+    padding: 18px;
+    border-radius: 16px;
+    gap: 14px;
+  }
+
+  .mealTitle h2 {
+    font-size: 17px;
+  }
+
+  .activityCard {
+    padding: 20px;
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressFill {
+    transition: none;
+  }
+}
+
+
+/* Food entry actions */
+
+.foodEntry > .entryActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  overflow-wrap: normal;
+}
+
+.entryCalories {
+  white-space: nowrap;
+}
+
+.entryMenuWrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.entryMenuButton {
+  width: 32px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #697762;
+  cursor: pointer;
+}
+
+.entryMenuButton:hover {
+  background: #F5F4DF;
+  color: #40543A;
+}
+
+.entryMenuButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.entryMenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 5px);
+  z-index: 20;
+  width: 165px;
+  padding: 5px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7DC;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(64, 84, 58, 0.12);
+}
+
+.entryMenu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 11px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  color: #40543A;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.entryMenu button:hover {
+  background: #F5F4DF;
+}
+
+.entryMenu .deleteOption {
+  color: #B83346;
+}
+
+.entryMenu .deleteOption:hover {
+  background: #FBE8EC;
+}
+
+@media (max-width: 600px) {
+  .foodEntry > .entryActions {
+    gap: 2px;
+  }
+
+  .entryMenuButton {
+    width: 28px;
+    height: 36px;
+  }
+}
+
+
+/* Weight and steps measurements */
+
+.activityRow .measurementDetails {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.measurementDetails > svg {
+  flex-shrink: 0;
+  color: #40543A;
+}
+
+.measurementDetails > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.measurementButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  background: #F5F4DF;
+  border: none;
+  border-radius: 9px;
+  color: #B83346;
+  cursor: pointer;
+}
+
+.measurementButton:hover {
+  background: #FBE8EC;
+}
+
+.measurementButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepsProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 260px;
+  margin-top: 3px;
+}
+
+.stepsProgress small {
+  color: #697762;
+  font-size: 11px;
+}
+
+.stepsTrack {
+  width: 100%;
+  height: 6px;
+  background: #E8EED6;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.stepsFill {
+  height: 100%;
+  background: #40543A;
+  border-radius: 20px;
+}
+
+
+/* Exercise logging */
+
+.exerciseSection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid #E5E7DC;
+}
+
+.exerciseHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.exerciseHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #40543A;
+}
+
+.exerciseHeading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.addExerciseButton {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: #B83346;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.addExerciseButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.emptyExercise {
+  color: #697762;
+  font-size: 13px;
+  margin: 0;
+  padding: 5px 0;
+}
+
+.exerciseList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exerciseEntry {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #F5F4DF;
+}
+
+.exerciseInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  color: #40543A;
+  overflow-wrap: anywhere;
+}
+
+.exerciseMetrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: #697762;
+}
+
+.exercisePace {
+  font-size: 13px;
+  font-weight: 600;
+  color: #40543A;
+}
+
+.exerciseNotes {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #697762;
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+
+.exerciseActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.exerciseActions .measurementButton {
+  background: #FFFFFF;
+  width: 32px;
+  height: 32px;
+}
+
+.exerciseActions .measurementButton:hover {
+  background: #FBE8EC;
+}
+
+.restDayToggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: #40543A;
+  cursor: pointer;
+}
+
+.restDayToggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: #40543A;
+  cursor: pointer;
+}
+
+.restDayToggle input:disabled {
+  cursor: not-allowed;
+}
+
+.restDayNote {
+  font-size: 11px;
+  color: #697762;
+  margin: 0;
+}
+
+.restDayMessage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: #E8EED6;
+  border-radius: 12px;
+  color: #40543A;
+}
+
+.restDayMessage p {
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .exerciseEntry {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .exerciseActions {
+    gap: 3px;
+  }
+}
+
+
+.reopenButton {
+  background: transparent;
+  color: #40543A;
+  border: 1px solid #40543A;
+}
+
+.reopenButton:hover:not(:disabled) {
+  background: #E8EED6;
+  color: #40543A;
+}
+
+.completionNote {
+  margin: -10px 0 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #697762;
+}
+
+
+
+
