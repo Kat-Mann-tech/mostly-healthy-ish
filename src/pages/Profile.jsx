@@ -235,8 +235,8 @@ function Profile() {
   return (
     <div className={styles.profile}>
       <header className={styles.pageHeader}>
-        <h1>My profile</h1>
-        <p>Make mostly healthy(ish) work for you.</p>
+        <h1>My profile</h1> 
+        <p>You do you.</p>
       </header>
 
       {loading ? (

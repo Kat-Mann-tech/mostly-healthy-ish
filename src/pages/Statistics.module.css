@@ -1,0 +1,393 @@
+
+.statistics {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1100px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.statistics * {
+  box-sizing: border-box;
+}
+
+.statistics > * {
+  min-width: 0;
+}
+
+.pageHeader h1 {
+  margin: 0 0 6px;
+  color: var(--color-forest);
+}
+
+.pageHeader p {
+  margin: 0;
+  color: #697762;
+  font-size: 14px;
+}
+
+.filterCard,
+.chartCard,
+.tableCard {
+  background: var(--color-white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+  min-width: 0;
+}
+
+/* Date filters */
+
+.filterCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.periodFilters,
+.chartFilters {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--color-cream);
+}
+
+.filterButton,
+.activeFilter {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.filterButton {
+  background: transparent;
+  color: var(--color-forest);
+}
+
+.filterButton:hover {
+  background: #E8EED6;
+}
+
+.activeFilter {
+  background: var(--color-forest);
+  color: var(--color-white);
+}
+
+.dateNavigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dateArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 9px;
+  background: var(--color-cream);
+  color: var(--color-forest);
+  cursor: pointer;
+}
+
+.dateArrow:hover:not(:disabled) {
+  background: var(--color-matcha);
+}
+
+.dateArrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.dateLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--color-forest);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.dateLabel svg {
+  flex-shrink: 0;
+}
+
+/* Weight overview */
+
+.sectionHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: -10px;
+}
+
+.sectionHeading h2,
+.chartHeader h2,
+.tableCard h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.sectionHeading p,
+.chartHeader p {
+  margin: 0;
+  color: #697762;
+  font-size: 13px;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Weight chart */
+
+.chartCard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.chartHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.chartFilters {
+  max-width: 420px;
+}
+
+.periodSummary {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--color-cream);
+}
+
+.periodSummary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.periodSummary span {
+  font-size: 12px;
+  color: #697762;
+}
+
+.periodSummary strong {
+  font-size: 18px;
+  color: var(--color-forest);
+  overflow-wrap: anywhere;
+}
+
+.chart {
+  width: 100%;
+  min-width: 0;
+  height: 320px;
+}
+
+.chartNote {
+  margin: 0;
+  color: #697762;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 220px;
+  padding: 20px;
+  text-align: center;
+  color: #697762;
+}
+
+.emptyState h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--color-forest);
+}
+
+.emptyState p {
+  margin: 0;
+  max-width: 280px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Weekly averages table */
+
+.tableCard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.weightTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.weightTable th {
+  padding: 12px;
+  background: var(--color-cream);
+  color: var(--color-forest);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.weightTable th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.weightTable th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.weightTable td {
+  padding: 15px 12px;
+  border-bottom: 1px solid #E5E7DC;
+  color: var(--color-forest);
+  font-size: 13px;
+}
+
+.weightTable th:last-child,
+.weightTable td:last-child {
+  text-align: right;
+}
+
+.weightTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.currentWeek {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #697762;
+}
+
+.error {
+  padding: 16px;
+  background: var(--color-blush);
+  color: var(--color-forest);
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.statistics button:focus-visible {
+  outline: 2px solid var(--color-cherry);
+  outline-offset: 3px;
+}
+
+/* Tablet */
+
+@media (max-width: 1000px) {
+  .statsGrid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .statistics {
+    gap: 18px;
+  }
+
+  .filterCard,
+  .chartCard,
+  .tableCard {
+    padding: 16px;
+  }
+
+  .statsGrid {
+    gap: 12px;
+  }
+
+  .periodFilters {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .filterButton,
+  .activeFilter {
+    font-size: 11px;
+    padding: 10px 4px;
+  }
+
+  .chartFilters button {
+    font-size: 12px;
+  }
+
+  .dateLabel {
+    font-size: 11px;
+  }
+
+  .periodSummary {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .periodSummary span {
+    font-size: 10px;
+  }
+
+  .periodSummary strong {
+    font-size: 14px;
+  }
+
+  .chart {
+    height: 250px;
+  }
+
+  .weightTable th,
+  .weightTable td {
+    padding: 12px 8px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statistics * {
+    transition: none;
+  }
+}
