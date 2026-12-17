@@ -82,14 +82,15 @@ export async function saveFood(userId, food) {
   return data
 }
 
-// Add a food to the diary
+// Add a food or recipe to the diary
 export async function addFoodEntry({
   userId,
   date,
   mealType,
   food,
   quantity = 1,
-  foodId = null
+  foodId = null,
+  recipeId = null
 }) {
   const dailyLog = await getOrCreateDailyLog(
     userId,
@@ -102,12 +103,19 @@ export async function addFoodEntry({
     )
   }
 
+  if (foodId && recipeId) {
+    throw new Error(
+      'An entry cannot be linked to both a food and a recipe.'
+    )
+  }
+
   const { data, error } = await supabase
     .from('food_entries')
     .insert({
       user_id: userId,
       daily_log_id: dailyLog.id,
       food_id: foodId,
+      recipe_id: recipeId,
       meal_type: mealType,
       name: food.name,
       portion_description: food.portion_description,

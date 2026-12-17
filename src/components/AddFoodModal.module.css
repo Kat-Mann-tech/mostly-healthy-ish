@@ -68,7 +68,7 @@
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   padding: 5px;
   border-radius: 12px;
@@ -466,5 +466,12 @@
 .manageFoodsButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.recipeIcon {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 8px;
+  color: var(--color-text-muted);
 }
 

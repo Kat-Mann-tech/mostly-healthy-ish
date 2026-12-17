@@ -96,9 +96,6 @@ function Register() {
           </>
         ) : (
           <>
-            <p className={styles.subtitle}>
-              A little bit healthier. Nothing too serious.
-            </p>
 
             <form
               className={styles.form}

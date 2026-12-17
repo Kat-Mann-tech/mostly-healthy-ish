@@ -1,0 +1,274 @@
+.formPage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+  max-width: 900px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.backLink:hover {
+  color: var(--color-cherry);
+}
+
+.pageHeader h1 {
+  font-size: clamp(28px, 4vw, 36px);
+}
+
+.pageHeader p {
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+.recipeForm,
+.formFields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.formFields {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.formCard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+  background: var(--color-white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.formCard h2 {
+  font-size: 23px;
+}
+
+.sectionHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sectionHeading p {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* Form fields */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-forest);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.8;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 160px;
+  line-height: 1.6;
+}
+
+.twoColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Ingredients */
+
+.ingredientList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ingredientCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--color-cream);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+.ingredientHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ingredientHeader span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.removeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-cherry);
+}
+
+.removeButton:hover:not(:disabled) {
+  background: var(--color-blush);
+}
+
+.removeButton:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Nutrition */
+
+.nutritionCard {
+  background: var(--color-matcha);
+}
+
+.nutritionCard .sectionHeading p {
+  color: var(--color-forest);
+}
+
+/* Buttons */
+
+.outlineButton,
+.primaryButton,
+.cancelButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.outlineButton {
+  border: 1px solid var(--color-cherry);
+  background: transparent;
+  color: var(--color-cherry);
+}
+
+.outlineButton:hover {
+  background: var(--color-cream);
+}
+
+.primaryButton {
+  border: 1px solid var(--color-cherry);
+  background: var(--color-cherry);
+  color: var(--color-white);
+}
+
+.primaryButton:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.primaryButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.cancelButton {
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-forest);
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.error {
+  padding: 14px 16px;
+  background: var(--color-blush);
+  color: var(--color-forest);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .formPage,
+  .recipeForm,
+  .formFields {
+    gap: 16px;
+  }
+
+  .formCard {
+    padding: 18px;
+    gap: 16px;
+  }
+
+  .formCard h2 {
+    font-size: 21px;
+  }
+
+  .ingredientCard {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .twoColumns {
+    gap: 10px;
+  }
+
+  .formActions {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 10px;
+  }
+
+  .primaryButton,
+  .cancelButton {
+    padding: 12px;
+  }
+}

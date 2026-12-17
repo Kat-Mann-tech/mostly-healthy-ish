@@ -236,7 +236,7 @@ function Profile() {
     <div className={styles.profile}>
       <header className={styles.pageHeader}>
         <h1>My profile</h1> 
-        <p>You do you.</p>
+        <p>You do you hun.</p>
       </header>
 
       {loading ? (
@@ -260,7 +260,6 @@ function Profile() {
 
                   <div>
                     <h2>Personal details</h2>
-                    <p>Your account information</p>
                   </div>
                 </div>
 
@@ -303,7 +302,6 @@ function Profile() {
 
                   <div>
                     <h2>Nutrition targets</h2>
-                    <p>Choose what you want to track</p>
                   </div>
                 </div>
 
@@ -362,7 +360,7 @@ function Profile() {
                 </div>
 
                 <p className={styles.trackingNote}>
-                  Only track what matters to you. Switching a nutrient off won't
+                  Switching a nutrient off won't
                   delete your saved target or any previous data.
                 </p>
 
@@ -387,7 +385,6 @@ function Profile() {
 
                   <div>
                     <h2>Activity targets</h2>
-                    <p>A little bit of moving</p>
                   </div>
                 </div>
 
@@ -407,7 +404,6 @@ function Profile() {
 
                   <div>
                     <h2>Measurement preferences</h2>
-                    <p>Your measurements, your way</p>
                   </div>
                 </div>
 

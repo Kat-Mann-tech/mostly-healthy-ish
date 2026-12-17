@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { getSavedFoods, saveFood, addFoodEntry } from "../lib/diary";
+import { getRecipes } from "../lib/recipes";
 
 import { formatDate } from "../utils/dates";
 
@@ -53,6 +54,9 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
 
   const [tab, setTab] = useState("foods");
   const [foods, setFoods] = useState([]);
+  const [recipes, setRecipes] = useState([]);
+  const [recipesLoading, setRecipesLoading] = useState(false);
+  const [recipesError, setRecipesError] = useState("");
   const [search, setSearch] = useState("");
   const [selectedFood, setSelectedFood] = useState(null);
 
@@ -114,6 +118,37 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
       active = false;
     };
   }, [userId, libraryRefresh]);
+  // Retrieve the user's saved recipes
+  useEffect(() => {
+    let active = true;
+
+    async function loadRecipes() {
+      setRecipesLoading(true);
+      setRecipesError("");
+
+      try {
+        const data = await getRecipes(userId);
+
+        if (active) {
+          setRecipes(data);
+        }
+      } catch (error) {
+        if (active) {
+          setRecipesError(error.message || "Unable to load recipes.");
+        }
+      } finally {
+        if (active) {
+          setRecipesLoading(false);
+        }
+      }
+    }
+
+    loadRecipes();
+
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
   const enabledNutrients = nutrients.filter(
     (nutrient) => targets[`track_${nutrient.key}`],
@@ -123,11 +158,24 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
     (nutrient) => !targets[`track_${nutrient.key}`],
   );
 
-  const filteredFoods = foods.filter((item) =>
+  const combinedFoods = [
+    ...foods.map((item) => ({
+      ...item,
+      source: "food",
+    })),
+
+    ...recipes.map((item) => ({
+      ...item,
+      source: "recipe",
+      portion_description: "1 portion",
+    })),
+  ].sort((a, b) => a.name.localeCompare(b.name));
+
+  const filteredFoods = combinedFoods.filter((item) =>
     item.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
 
-  const previewFood = tab === "foods" ? selectedFood : food;
+  const previewFood = tab === "new" ? food : selectedFood;
 
   const previewQuantity = Number(quantity);
 
@@ -137,6 +185,7 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
     setTab(nextTab);
     setSelectedFood(null);
     setQuantity("1");
+    setSearch("");
     setError("");
   }
 
@@ -193,6 +242,7 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
 
     let foodData;
     let foodId = null;
+    let recipeId = null;
 
     if (tab === "foods") {
       if (!selectedFood) {
@@ -201,7 +251,13 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
       }
 
       foodData = selectedFood;
-      foodId = selectedFood.id;
+
+      if (selectedFood.source === "recipe") {
+        recipeId = selectedFood.id;
+      } else {
+        foodId = selectedFood.id;
+      }
+    } else if (tab === "new") {
     } else if (tab === "new") {
       if (!food.name.trim()) {
         setError("Please enter a food name.");
@@ -267,6 +323,7 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
         food: foodData,
         quantity: amount,
         foodId,
+        recipeId,
       });
 
       onAdded();
@@ -314,7 +371,6 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
         <div className={styles.tabs}>
           {[
             ["foods", "My foods"],
-            ["recipes", "My recipes"],
             ["new", "New food"],
           ].map(([key, label]) => (
             <button
@@ -355,8 +411,8 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
 
               <div className={styles.libraryToolbar}>
                 <span>
-                  {foods.length}
-                  {foods.length === 1 ? " saved food" : " saved foods"}
+                  {combinedFoods.length}
+                  {combinedFoods.length === 1 ? " saved item" : " saved items"}
                 </span>
 
                 <button
@@ -374,8 +430,12 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
                 </button>
               </div>
 
-              {loading ? (
+              {loading || recipesLoading ? (
                 <p role="status">Loading your foods...</p>
+              ) : recipesError ? (
+                <div className={styles.error} role="alert">
+                  {recipesError}
+                </div>
               ) : filteredFoods.length === 0 ? (
                 <div className={styles.emptyState}>
                   <Utensils size={32} />
@@ -397,17 +457,33 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
                 <div className={styles.foodList}>
                   {filteredFoods.map((item) => (
                     <button
-                      key={item.id}
+                      key={`${item.source}-${item.id}`}
                       type="button"
-                      aria-pressed={selectedFood?.id === item.id}
+                      aria-pressed={
+                        selectedFood?.id === item.id &&
+                        selectedFood?.source === item.source
+                      }
                       className={`${styles.foodOption} ${
-                        selectedFood?.id === item.id ? styles.selectedFood : ""
+                        selectedFood?.id === item.id &&
+                        selectedFood?.source === item.source
+                          ? styles.selectedFood
+                          : ""
                       }`}
                       onClick={() => selectFood(item)}
                       disabled={saving}
                     >
                       <div>
-                        <strong>{item.name}</strong>
+                        <strong>
+                          {item.name}
+
+                          {item.source === "recipe" && (
+                            <CookingPot
+                              size={15}
+                              className={styles.recipeIcon}
+                              aria-label="Recipe"
+                            />
+                          )}
+                        </strong>
 
                         <span>{item.portion_description}</span>
                       </div>
@@ -418,20 +494,6 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
                 </div>
               )}
             </>
-          )}
-
-          {/* Recipe placeholder */}
-          {tab === "recipes" && (
-            <div className={styles.emptyState}>
-              <CookingPot size={34} />
-
-              <h3>My recipes</h3>
-
-              <p>
-                Your saved recipes will appear here once the recipe book is
-                ready.
-              </p>
-            </div>
           )}
 
           {/* Create a new food */}
@@ -536,7 +598,12 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
           )}
 
           {/* Quantity and nutrition preview */}
-          {(tab === "new" || (tab === "foods" && selectedFood)) && (
+          {(tab === "new" ||
+            (tab === "foods" &&
+              selectedFood &&
+              !loading &&
+              !recipesLoading &&
+              !recipesError)) && (
             <>
               <div className={styles.quantitySection}>
                 <div className={styles.field}>
