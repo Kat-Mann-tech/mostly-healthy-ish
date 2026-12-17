@@ -258,7 +258,6 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
         foodId = selectedFood.id;
       }
     } else if (tab === "new") {
-    } else if (tab === "new") {
       if (!food.name.trim()) {
         setError("Please enter a food name.");
         return;
