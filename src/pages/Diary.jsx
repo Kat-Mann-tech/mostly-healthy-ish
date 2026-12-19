@@ -43,6 +43,8 @@ import {
   paceTypes,
 } from "../utils/exercise";
 
+import { calculateNutritionTotals, getEnabledNutrients } from "../utils/nutrition";
+
 import styles from "./Diary.module.css";
 import AddFoodModal from "../components/AddFoodModal";
 
@@ -68,19 +70,6 @@ const meals = [
     icon: Apple,
   },
 ];
-
-const nutrients = [
-  { key: "protein", label: "Protein" },
-  { key: "carbs", label: "Carbs" },
-  { key: "fibre", label: "Fibre" },
-  { key: "fat", label: "Fat" },
-];
-
-function calculateTotal(entries, field) {
-  return entries.reduce((total, entry) => {
-    return total + Number(entry[field] ?? 0) * Number(entry.quantity);
-  }, 0);
-}
 
 function Diary() {
   const { user } = useAuth();
@@ -328,7 +317,8 @@ function Diary() {
     setSelectedDate(date);
   }
 
-  const calories = calculateTotal(entries, "calories");
+  const nutritionTotals = calculateNutritionTotals(entries);
+  const calories = nutritionTotals.calories.total ?? 0;
 
   const calorieTarget = Number(targets?.calories || 0);
 
@@ -337,9 +327,7 @@ function Diary() {
   const calorieProgress =
     calorieTarget > 0 ? Math.min((calories / calorieTarget) * 100, 100) : 0;
 
-  const enabledNutrients = nutrients.filter(
-    (nutrient) => targets?.[`track_${nutrient.key}`],
-  );
+  const enabledNutrients = getEnabledNutrients(targets);
 
   const dateLabel =
     selectedDate === getToday()
@@ -467,15 +455,10 @@ function Diary() {
               {enabledNutrients.length > 0 && (
                 <div className={styles.nutrientGrid}>
                   {enabledNutrients.map((nutrient) => {
-                    const total = calculateTotal(entries, nutrient.key);
-
-                    const hasMissingValues = entries.some(
-                      (entry) => entry[nutrient.key] == null,
-                    );
-
-                    const hasKnownValues = entries.some(
-                      (entry) => entry[nutrient.key] != null,
-                    );
+                    const result = nutritionTotals[nutrient.key];
+                    const total = result.total ?? 0;
+                    const hasMissingValues = result.incomplete;
+                    const hasKnownValues = result.knownEntries > 0;
 
                     return (
                       <div className={styles.nutrient} key={nutrient.key}>
@@ -512,7 +495,8 @@ function Diary() {
                   (entry) => entry.meal_type === meal.key,
                 );
 
-                const mealCalories = calculateTotal(mealEntries, "calories");
+                const mealCalories =
+                  calculateNutritionTotals(mealEntries).calories.total ?? 0;
 
                 return (
                   <section className={styles.mealCard} key={meal.key}>

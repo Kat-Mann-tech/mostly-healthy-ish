@@ -1,8 +1,8 @@
-
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useAuth } from '../hooks/useAuth'
+import AuthLayout from '../components/AuthLayout'
 
 import styles from './Auth.module.css'
 
@@ -35,87 +35,64 @@ function ForgotPassword() {
   }
 
   return (
-    <main className={styles.authPage}>
-
-      <div className={styles.brand}>
-        <span className={styles.mostly}>mostly</span>
-
-        <div className={styles.logo}>
-          healthy<span>(ish)</span>
+    <AuthLayout
+      title={success ? 'Check your inbox' : 'Forgot password?'}
+    >
+      {success ? (
+        <div className={styles.success} role="status">
+          If an account exists with this email address,
+          you'll receive a link to reset your password.
         </div>
+      ) : (
+        <>
+          <p className={styles.subtitle}>
+            Enter your email address and we'll send you
+            a password reset link.
+          </p>
 
-        <p className={styles.tagline}>
-          eat some stuff.
-          <br />
-          do a bit of walking.
-        </p>
-      </div>
-
-      <section className={styles.card}>
-
-        <h1>
-          {success ? 'Check your inbox' : 'Forgot password?'}
-        </h1>
-
-        {success ? (
-          <div className={styles.success} role="status">
-            If an account exists with this email address,
-            you'll receive a link to reset your password.
-          </div>
-        ) : (
-          <>
-            <p className={styles.subtitle}>
-              Enter your email address and we'll send you
-              a password reset link.
-            </p>
-
-            <form
-              className={styles.form}
-              onSubmit={handleSubmit}
-            >
-
-              {error && (
-                <div className={styles.error} role="alert">
-                  {error}
-                </div>
-              )}
-
-              <div className={styles.field}>
-                <label htmlFor="email">Email address</label>
-
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={event =>
-                    setEmail(event.target.value)
-                  }
-                  required
-                />
+          <form
+            className={styles.form}
+            onSubmit={handleSubmit}
+          >
+            {error && (
+              <div className={styles.error} role="alert">
+                {error}
               </div>
+            )}
 
-              <button
-                type="submit"
-                className={styles.submitButton}
-                disabled={submitting}
-              >
-                {submitting
-                  ? 'Sending...'
-                  : 'Send reset link'}
-              </button>
+            <div className={styles.field}>
+              <label htmlFor="email">Email address</label>
 
-            </form>
-          </>
-        )}
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={event =>
+                  setEmail(event.target.value)
+                }
+                required
+              />
+            </div>
 
-        <p className={styles.footer}>
-          <Link to="/login">Back to login</Link>
-        </p>
+            <button
+              type="submit"
+              className={styles.submitButton}
+              disabled={submitting}
+            >
+              {submitting
+                ? 'Sending...'
+                : 'Send reset link'}
+            </button>
+          </form>
+        </>
+      )}
 
-      </section>
-    </main>
+      <p className={styles.footer}>
+        <Link to="/login">Back to login</Link>
+      </p>
+    </AuthLayout>
   )
 }
 

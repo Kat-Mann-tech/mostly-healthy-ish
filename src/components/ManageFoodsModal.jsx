@@ -7,9 +7,7 @@ import {
   Trash2,
   ArrowLeft,
   Save,
-  Utensils,
-  ChevronDown,
-  ChevronUp
+  Utensils
 } from 'lucide-react'
 
 import {
@@ -23,12 +21,12 @@ import styles from './AddFoodModal.module.css'
 import manageStyles from './ManageFoodsModal.module.css'
 import Modal from './Modal'
 
-const nutrients = [
-  { key: 'protein', label: 'Protein' },
-  { key: 'carbs', label: 'Carbs' },
-  { key: 'fibre', label: 'Fibre' },
-  { key: 'fat', label: 'Fat' }
-]
+import NutritionFields from './NutritionFields'
+import {
+  getEnabledNutrients,
+  getAdditionalNutrients,
+  validateNutrition
+} from '../utils/nutrition'
 
 const emptyFood = {
   name: '',
@@ -85,13 +83,8 @@ function ManageFoodsModal({
     )
   )
 
-  const enabledNutrients = nutrients.filter(
-    nutrient => targets[`track_${nutrient.key}`]
-  )
-
-  const additionalNutrients = nutrients.filter(
-    nutrient => !targets[`track_${nutrient.key}`]
-  )
+  const enabledNutrients = getEnabledNutrients(targets)
+  const additionalNutrients = getAdditionalNutrients(targets)
 
   function returnToLibrary() {
     setView('library')
@@ -151,15 +144,10 @@ function ManageFoodsModal({
       return
     }
 
-    const calories = Number(food.calories)
+    const nutrition = validateNutrition(food)
 
-    if (
-      food.calories === '' ||
-      !Number.isFinite(calories) ||
-      calories < 0 ||
-      calories > 99999999.99
-    ) {
-      setError('Please enter valid calories.')
+    if (nutrition.error) {
+      setError(nutrition.error)
       return
     }
 
@@ -167,30 +155,7 @@ function ManageFoodsModal({
       name: food.name.trim(),
       portion_description:
         food.portion_description.trim() || '1 portion',
-      calories
-    }
-
-    for (const nutrient of nutrients) {
-      const rawValue = food[nutrient.key]
-
-      const value =
-        rawValue === '' || rawValue == null
-          ? null
-          : Number(rawValue)
-
-      if (
-        value !== null &&
-        (
-          !Number.isFinite(value) ||
-          value < 0 ||
-          value > 99999999.99
-        )
-      ) {
-        setError('Please enter valid nutritional values.')
-        return
-      }
-
-      foodData[nutrient.key] = value
+      ...nutrition.values
     }
 
     setSaving(true)
@@ -265,37 +230,6 @@ function ManageFoodsModal({
     } finally {
       setSaving(false)
     }
-  }
-
-  function renderNutrientInput(nutrient) {
-    return (
-      <div
-        className={styles.field}
-        key={nutrient.key}
-      >
-        <label htmlFor={`manage-${nutrient.key}`}>
-          {nutrient.label} (g)
-        </label>
-
-        <input
-          id={`manage-${nutrient.key}`}
-          type="number"
-          inputMode="decimal"
-          min="0"
-          max="99999999.99"
-          step="0.01"
-          placeholder="Optional"
-          value={food[nutrient.key]}
-          onChange={event =>
-            updateField(
-              nutrient.key,
-              event.target.value
-            )
-          }
-          disabled={saving}
-        />
-      </div>
-    )
   }
 
   return (
@@ -514,46 +448,17 @@ function ManageFoodsModal({
               />
             </div>
 
-            {enabledNutrients.length > 0 && (
-              <div className={styles.nutrientGrid}>
-                {enabledNutrients.map(
-                  renderNutrientInput
-                )}
-              </div>
-            )}
-
-            {additionalNutrients.length > 0 && (
-              <>
-                <button
-                  type="button"
-                  className={styles.extraButton}
-                  aria-expanded={showExtra}
-                  onClick={() =>
-                    setShowExtra(previous => !previous)
-                  }
-                  disabled={saving}
-                >
-                  {showExtra
-                    ? <ChevronUp size={17} />
-                    : <ChevronDown size={17} />}
-
-                  Additional nutritional information
-                </button>
-
-                {showExtra && (
-                  <div className={styles.nutrientGrid}>
-                    {additionalNutrients.map(
-                      renderNutrientInput
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-
-            <p className={styles.note}>
-              Leave nutritional values blank
-              if you don't know them.
-            </p>
+            <NutritionFields
+              food={food}
+              enabledNutrients={enabledNutrients}
+              additionalNutrients={additionalNutrients}
+              showExtra={showExtra}
+              setShowExtra={setShowExtra}
+              onChange={updateField}
+              saving={saving}
+              idPrefix="manage"
+              styles={styles}
+            />
 
             <div className={manageStyles.infoBox}>
               {editingId

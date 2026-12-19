@@ -1,25 +1,21 @@
 import { useState } from 'react'
-
-import {
-  Save,
-  ChevronDown,
-  ChevronUp
-} from 'lucide-react'
+import { Save } from 'lucide-react'
 
 import Modal from './Modal'
+import NutritionFields from './NutritionFields'
 
 import { updateFoodEntry } from '../lib/diary'
 import { formatDate } from '../utils/dates'
 
+import {
+  getEnabledNutrients,
+  getAdditionalNutrients,
+  isValidPortionQuantity,
+  validateNutrition
+} from '../utils/nutrition'
+
 import styles from './AddFoodModal.module.css'
 import editStyles from './EditFoodModal.module.css'
-
-const nutrients = [
-  { key: 'protein', label: 'Protein' },
-  { key: 'carbs', label: 'Carbs' },
-  { key: 'fibre', label: 'Fibre' },
-  { key: 'fat', label: 'Fat' }
-]
 
 function EditFoodModal({
   userId,
@@ -45,13 +41,8 @@ function EditFoodModal({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
-  const enabledNutrients = nutrients.filter(
-    nutrient => targets[`track_${nutrient.key}`]
-  )
-
-  const additionalNutrients = nutrients.filter(
-    nutrient => !targets[`track_${nutrient.key}`]
-  )
+  const enabledNutrients = getEnabledNutrients(targets)
+  const additionalNutrients = getAdditionalNutrients(targets)
 
   function updateField(field, value) {
     setFood(previous => ({
@@ -60,37 +51,6 @@ function EditFoodModal({
     }))
 
     setError('')
-  }
-
-  function renderNutrientInput(nutrient) {
-    return (
-      <div
-        className={styles.field}
-        key={nutrient.key}
-      >
-        <label htmlFor={`edit-${nutrient.key}`}>
-          {nutrient.label} (g)
-        </label>
-
-        <input
-          id={`edit-${nutrient.key}`}
-          type="number"
-          inputMode="decimal"
-          min="0"
-          max="99999999.99"
-          step="0.01"
-          placeholder="Optional"
-          value={food[nutrient.key]}
-          onChange={event =>
-            updateField(
-              nutrient.key,
-              event.target.value
-            )
-          }
-          disabled={saving}
-        />
-      </div>
-    )
   }
 
   async function handleSubmit(event) {
@@ -105,25 +65,15 @@ function EditFoodModal({
       return
     }
 
-    const quantity = Number(food.quantity)
-    const calories = Number(food.calories)
-
-    if (
-      !Number.isFinite(quantity) ||
-      quantity < 0.0001 ||
-      quantity > 999999
-    ) {
+    if (!isValidPortionQuantity(food.quantity)) {
       setError('Please enter a valid quantity.')
       return
     }
 
-    if (
-      food.calories === '' ||
-      !Number.isFinite(calories) ||
-      calories < 0 ||
-      calories > 99999999.99
-    ) {
-      setError('Please enter valid calories.')
+    const nutrition = validateNutrition(food)
+
+    if (nutrition.error) {
+      setError(nutrition.error)
       return
     }
 
@@ -132,33 +82,8 @@ function EditFoodModal({
       meal_type: food.meal_type,
       portion_description:
         food.portion_description.trim() || '1 portion',
-      quantity,
-      calories
-    }
-
-    for (const nutrient of nutrients) {
-      const rawValue = food[nutrient.key]
-
-      const value =
-        rawValue === '' || rawValue == null
-          ? null
-          : Number(rawValue)
-
-      if (
-        value !== null &&
-        (
-          !Number.isFinite(value) ||
-          value < 0 ||
-          value > 99999999.99
-        )
-      ) {
-        setError(
-          'Please enter valid nutritional values.'
-        )
-        return
-      }
-
-      updatedFood[nutrient.key] = value
+      quantity: Number(food.quantity),
+      ...nutrition.values
     }
 
     setSaving(true)
@@ -196,7 +121,6 @@ function EditFoodModal({
         className={styles.form}
         onSubmit={handleSubmit}
       >
-
         <div className={styles.field}>
           <label htmlFor="edit-name">
             Food name
@@ -294,46 +218,17 @@ function EditFoodModal({
           />
         </div>
 
-        {enabledNutrients.length > 0 && (
-          <div className={styles.nutrientGrid}>
-            {enabledNutrients.map(
-              renderNutrientInput
-            )}
-          </div>
-        )}
-
-        {additionalNutrients.length > 0 && (
-          <>
-            <button
-              type="button"
-              className={styles.extraButton}
-              aria-expanded={showExtra}
-              onClick={() =>
-                setShowExtra(previous => !previous)
-              }
-              disabled={saving}
-            >
-              {showExtra
-                ? <ChevronUp size={17} />
-                : <ChevronDown size={17} />}
-
-              Additional nutritional information
-            </button>
-
-            {showExtra && (
-              <div className={styles.nutrientGrid}>
-                {additionalNutrients.map(
-                  renderNutrientInput
-                )}
-              </div>
-            )}
-          </>
-        )}
-
-        <p className={styles.note}>
-          Leave nutritional values blank
-          if you don't know them.
-        </p>
+        <NutritionFields
+          food={food}
+          enabledNutrients={enabledNutrients}
+          additionalNutrients={additionalNutrients}
+          showExtra={showExtra}
+          setShowExtra={setShowExtra}
+          onChange={updateField}
+          saving={saving}
+          idPrefix="edit"
+          styles={styles}
+        />
 
         <div className={styles.quantitySection}>
           <div className={styles.field}>
@@ -407,7 +302,6 @@ function EditFoodModal({
             ? 'Saving...'
             : 'Save changes'}
         </button>
-
       </form>
     </Modal>
   )

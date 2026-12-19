@@ -1,9 +1,9 @@
-
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff } from 'lucide-react'
 
 import { useAuth } from '../hooks/useAuth'
+import AuthLayout from '../components/AuthLayout'
+import PasswordField from '../components/PasswordField'
 
 import styles from './Auth.module.css'
 
@@ -23,13 +23,19 @@ function Login() {
     setSubmitting(true)
 
     try {
-      const { error } = await signIn(email.trim(), password)
+      const { error } = await signIn(
+        email.trim(),
+        password
+      )
 
       if (error) throw error
 
       navigate('/', { replace: true })
     } catch (error) {
-      setError(error.message || 'Unable to log in. Please try again.')
+      setError(
+        error.message ||
+        'Unable to log in. Please try again.'
+      )
     } finally {
       setSubmitting(false)
     }
@@ -40,107 +46,69 @@ function Login() {
   }
 
   return (
-    <main className={styles.authPage}>
+    <AuthLayout title="Welcome back">
+      <p className={styles.subtitle}>
+        Log in to your account.
+      </p>
 
-      <div className={styles.brand}>
-        <span className={styles.mostly}>mostly</span>
+      <form
+        className={styles.form}
+        onSubmit={handleSubmit}
+      >
+        {error && (
+          <div className={styles.error} role="alert">
+            {error}
+          </div>
+        )}
 
-        <div className={styles.logo}>
-          healthy<span>(ish)</span>
+        <div className={styles.field}>
+          <label htmlFor="email">
+            Email address
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={event =>
+              setEmail(event.target.value)
+            }
+            required
+          />
         </div>
 
-        <p className={styles.tagline}>
-          eat some stuff.
-          <br />
-          do a bit of walking.
-        </p>
-      </div>
+        <PasswordField
+          value={password}
+          onChange={setPassword}
+          showPassword={showPassword}
+          setShowPassword={setShowPassword}
+          autoComplete="current-password"
+          placeholder="Enter your password"
+        />
 
-      <section className={styles.card}>
-        <h1>Welcome back</h1>
-
-        <p className={styles.subtitle}>
-          Log in to your account.
-        </p>
-
-        <form
-          className={styles.form}
-          onSubmit={handleSubmit}
+        <Link
+          to="/forgot-password"
+          className={styles.forgotPassword}
         >
+          Forgot password?
+        </Link>
 
-          {error && (
-            <div className={styles.error} role="alert">
-              {error}
-            </div>
-          )}
+        <button
+          type="submit"
+          className={styles.submitButton}
+          disabled={submitting || loading}
+        >
+          {submitting ? 'Logging in...' : 'Log in'}
+        </button>
+      </form>
 
-          <div className={styles.field}>
-            <label htmlFor="email">Email address</label>
-
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={event => setEmail(event.target.value)}
-              required
-            />
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor="password">Password</label>
-
-            <div className={styles.passwordWrapper}>
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={event => setPassword(event.target.value)}
-                required
-              />
-
-              <button
-                type="button"
-                className={styles.passwordToggle}
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={
-                  showPassword ? 'Hide password' : 'Show password'
-                }
-              >
-                {showPassword
-                  ? <EyeOff size={19} />
-                  : <Eye size={19} />
-                }
-              </button>
-            </div>
-          </div>
-
-          <Link
-            to="/forgot-password"
-            className={styles.forgotPassword}
-          >
-            Forgot password?
-          </Link>
-
-          <button
-            type="submit"
-            className={styles.submitButton}
-            disabled={submitting || loading}
-          >
-            {submitting ? 'Logging in...' : 'Log in'}
-          </button>
-
-        </form>
-
-        <p className={styles.footer}>
-          Don't have an account?{' '}
-          <Link to="/register">Sign up</Link>
-        </p>
-      </section>
-    </main>
+      <p className={styles.footer}>
+        Don't have an account?{' '}
+        <Link to="/register">Sign up</Link>
+      </p>
+    </AuthLayout>
   )
 }
 

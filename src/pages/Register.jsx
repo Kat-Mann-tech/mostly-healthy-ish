@@ -1,9 +1,10 @@
-
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { Eye, EyeOff } from 'lucide-react'
 
 import { useAuth } from '../hooks/useAuth'
+import AuthLayout from '../components/AuthLayout'
+import PasswordField from '../components/PasswordField'
+import { validateNewPassword } from '../utils/authValidation'
 
 import styles from './Auth.module.css'
 
@@ -28,13 +29,13 @@ function Register() {
       return
     }
 
-    if (password.length < 8) {
-      setError('Your password must be at least 8 characters.')
-      return
-    }
+    const passwordError = validateNewPassword(
+      password,
+      confirmPassword
+    )
 
-    if (password !== confirmPassword) {
-      setError('Your passwords do not match.')
+    if (passwordError) {
+      setError(passwordError)
       return
     }
 
@@ -51,7 +52,9 @@ function Register() {
 
       setSuccess(true)
     } catch (error) {
-      setError(error.message || 'Unable to create your account.')
+      setError(
+        error.message || 'Unable to create your account.'
+      )
     } finally {
       setSubmitting(false)
     }
@@ -62,150 +65,109 @@ function Register() {
   }
 
   return (
-    <main className={styles.authPage}>
+    <AuthLayout
+      title={success ? 'Check your inbox' : 'Create an account'}
+    >
+      {success ? (
+        <>
+          <div className={styles.success} role="status">
+            If your registration was successful, you'll
+            receive a confirmation email. Follow the link
+            in the email to verify your account.
+          </div>
 
-      <div className={styles.brand}>
-        <span className={styles.mostly}>mostly</span>
+          <p className={styles.footer}>
+            <Link to="/login">Back to login</Link>
+          </p>
+        </>
+      ) : (
+        <>
+          <form
+            className={styles.form}
+            onSubmit={handleSubmit}
+          >
+            {error && (
+              <div className={styles.error} role="alert">
+                {error}
+              </div>
+            )}
 
-        <div className={styles.logo}>
-          healthy<span>(ish)</span>
-        </div>
+            <div className={styles.field}>
+              <label htmlFor="firstName">First name</label>
 
-        <p className={styles.tagline}>
-          eat some stuff.
-          <br />
-          do a bit of walking.
-        </p>
-      </div>
-
-      <section className={styles.card}>
-
-        <h1>{success ? 'Check your inbox' : 'Create an account'}</h1>
-
-        {success ? (
-          <>
-            <div className={styles.success} role="status">
-              If your registration was successful, you'll
-              receive a confirmation email. Follow the link
-              in the email to verify your account.
+              <input
+                id="firstName"
+                type="text"
+                autoComplete="given-name"
+                placeholder="Enter your first name"
+                value={firstName}
+                onChange={event =>
+                  setFirstName(event.target.value)
+                }
+                required
+              />
             </div>
 
-            <p className={styles.footer}>
-              <Link to="/login">Back to login</Link>
-            </p>
-          </>
-        ) : (
-          <>
+            <div className={styles.field}>
+              <label htmlFor="email">Email address</label>
 
-            <form
-              className={styles.form}
-              onSubmit={handleSubmit}
-            >
-
-              {error && (
-                <div className={styles.error} role="alert">
-                  {error}
-                </div>
-              )}
-
-              <div className={styles.field}>
-                <label htmlFor="firstName">First name</label>
-
-                <input
-                  id="firstName"
-                  type="text"
-                  autoComplete="given-name"
-                  placeholder="Enter your first name"
-                  value={firstName}
-                  onChange={event => setFirstName(event.target.value)}
-                  required
-                />
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="email">Email address</label>
-
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={event => setEmail(event.target.value)}
-                  required
-                />
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="password">Password</label>
-
-                <div className={styles.passwordWrapper}>
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    placeholder="At least 8 characters"
-                    value={password}
-                    onChange={event => setPassword(event.target.value)}
-                    minLength={8}
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    className={styles.passwordToggle}
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={
-                      showPassword ? 'Hide password' : 'Show password'
-                    }
-                  >
-                    {showPassword
-                      ? <EyeOff size={19} />
-                      : <Eye size={19} />
-                    }
-                  </button>
-                </div>
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="confirmPassword">
-                  Confirm password
-                </label>
-
-                <input
-                  id="confirmPassword"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  placeholder="Repeat your password"
-                  value={confirmPassword}
-                  onChange={event =>
-                    setConfirmPassword(event.target.value)
-                  }
-                  required
-                />
-              </div>
-
-              <button
-                type="submit"
-                className={styles.submitButton}
-                disabled={submitting || loading}
-              >
-                {submitting
-                  ? 'Creating account...'
-                  : 'Create account'
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={event =>
+                  setEmail(event.target.value)
                 }
-              </button>
+                required
+              />
+            </div>
 
-            </form>
+            <PasswordField
+              value={password}
+              onChange={setPassword}
+              showPassword={showPassword}
+              setShowPassword={setShowPassword}
+              minLength={8}
+            />
 
-            <p className={styles.footer}>
-              Already have an account?{' '}
-              <Link to="/login">Log in</Link>
-            </p>
-          </>
-        )}
-      </section>
-    </main>
+            <div className={styles.field}>
+              <label htmlFor="confirmPassword">
+                Confirm password
+              </label>
+
+              <input
+                id="confirmPassword"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                placeholder="Repeat your password"
+                value={confirmPassword}
+                onChange={event =>
+                  setConfirmPassword(event.target.value)
+                }
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              className={styles.submitButton}
+              disabled={submitting || loading}
+            >
+              {submitting
+                ? 'Creating account...'
+                : 'Create account'}
+            </button>
+          </form>
+
+          <p className={styles.footer}>
+            Already have an account?{' '}
+            <Link to="/login">Log in</Link>
+          </p>
+        </>
+      )}
+    </AuthLayout>
   )
 }
 

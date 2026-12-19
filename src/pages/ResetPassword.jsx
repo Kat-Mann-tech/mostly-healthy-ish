@@ -1,9 +1,10 @@
-
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Eye, EyeOff } from 'lucide-react'
 
 import { useAuth } from '../hooks/useAuth'
+import AuthLayout from '../components/AuthLayout'
+import PasswordField from '../components/PasswordField'
+import { validateNewPassword } from '../utils/authValidation'
 
 import styles from './Auth.module.css'
 
@@ -21,13 +22,13 @@ function ResetPassword() {
     event.preventDefault()
     setError('')
 
-    if (password.length < 8) {
-      setError('Your password must be at least 8 characters.')
-      return
-    }
+    const passwordError = validateNewPassword(
+      password,
+      confirmPassword
+    )
 
-    if (password !== confirmPassword) {
-      setError('Your passwords do not match.')
+    if (passwordError) {
+      setError(passwordError)
       return
     }
 
@@ -57,145 +58,92 @@ function ResetPassword() {
   }
 
   return (
-    <main className={styles.authPage}>
-
-      <div className={styles.brand}>
-        <span className={styles.mostly}>mostly</span>
-
-        <div className={styles.logo}>
-          healthy<span>(ish)</span>
+    <AuthLayout
+      title={success ? 'Password updated' : 'Reset password'}
+    >
+      {error && (
+        <div className={styles.error} role="alert">
+          {error}
         </div>
+      )}
 
-        <p className={styles.tagline}>
-          eat some stuff.
-          <br />
-          do a bit of walking.
+      {loading ? (
+        <p className={styles.subtitle}>
+          Checking your session...
         </p>
-      </div>
-
-      <section className={styles.card}>
-
-        <h1>
-          {success ? 'Password updated' : 'Reset password'}
-        </h1>
-
-        {error && (
-          <div className={styles.error} role="alert">
-            {error}
+      ) : success ? (
+        <>
+          <div className={styles.success} role="status">
+            Your password has been updated successfully.
           </div>
-        )}
 
-        {loading ? (
-          <p className={styles.subtitle}>
-            Checking your session...
+          <p className={styles.footer}>
+            <Link to="/login">Continue to login</Link>
           </p>
-        ) : success ? (
-          <>
-            <div className={styles.success} role="status">
-              Your password has been updated successfully.
+        </>
+      ) : !user ? (
+        <>
+          <div className={styles.error} role="alert">
+            Your password reset link is invalid or has expired.
+            Please request a new one.
+          </div>
+
+          <p className={styles.footer}>
+            <Link to="/forgot-password">
+              Request a new link
+            </Link>
+          </p>
+        </>
+      ) : (
+        <>
+          <p className={styles.subtitle}>
+            Choose a new password for your account.
+          </p>
+
+          <form
+            className={styles.form}
+            onSubmit={handleSubmit}
+          >
+            <PasswordField
+              label="New password"
+              value={password}
+              onChange={setPassword}
+              showPassword={showPassword}
+              setShowPassword={setShowPassword}
+              minLength={8}
+            />
+
+            <div className={styles.field}>
+              <label htmlFor="confirmPassword">
+                Confirm password
+              </label>
+
+              <input
+                id="confirmPassword"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                placeholder="Repeat your password"
+                value={confirmPassword}
+                onChange={event =>
+                  setConfirmPassword(event.target.value)
+                }
+                required
+              />
             </div>
 
-            <p className={styles.footer}>
-              <Link to="/login">Continue to login</Link>
-            </p>
-          </>
-        ) : !user ? (
-          <>
-            <div className={styles.error} role="alert">
-              Your password reset link is invalid or has expired.
-              Please request a new one.
-            </div>
-
-            <p className={styles.footer}>
-              <Link to="/forgot-password">
-                Request a new link
-              </Link>
-            </p>
-          </>
-        ) : (
-          <>
-            <p className={styles.subtitle}>
-              Choose a new password for your account.
-            </p>
-
-            <form
-              className={styles.form}
-              onSubmit={handleSubmit}
+            <button
+              type="submit"
+              className={styles.submitButton}
+              disabled={submitting}
             >
-
-              <div className={styles.field}>
-                <label htmlFor="password">
-                  New password
-                </label>
-
-                <div className={styles.passwordWrapper}>
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    placeholder="At least 8 characters"
-                    value={password}
-                    onChange={event =>
-                      setPassword(event.target.value)
-                    }
-                    minLength={8}
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    className={styles.passwordToggle}
-                    onClick={() =>
-                      setShowPassword(!showPassword)
-                    }
-                    aria-label={
-                      showPassword
-                        ? 'Hide password'
-                        : 'Show password'
-                    }
-                  >
-                    {showPassword
-                      ? <EyeOff size={19} />
-                      : <Eye size={19} />
-                    }
-                  </button>
-                </div>
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="confirmPassword">
-                  Confirm password
-                </label>
-
-                <input
-                  id="confirmPassword"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  placeholder="Repeat your password"
-                  value={confirmPassword}
-                  onChange={event =>
-                    setConfirmPassword(event.target.value)
-                  }
-                  required
-                />
-              </div>
-
-              <button
-                type="submit"
-                className={styles.submitButton}
-                disabled={submitting}
-              >
-                {submitting
-                  ? 'Updating...'
-                  : 'Update password'}
-              </button>
-
-            </form>
-          </>
-        )}
-
-      </section>
-    </main>
+              {submitting
+                ? 'Updating...'
+                : 'Update password'}
+            </button>
+          </form>
+        </>
+      )}
+    </AuthLayout>
   )
 }
 

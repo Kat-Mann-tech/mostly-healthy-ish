@@ -3,8 +3,6 @@ import { useEffect, useState } from "react";
 import {
   Search,
   Plus,
-  ChevronDown,
-  ChevronUp,
   Utensils,
   CookingPot,
   Settings,
@@ -19,12 +17,13 @@ import styles from "./AddFoodModal.module.css";
 import ManageFoodsModal from "./ManageFoodsModal";
 import Modal from "./Modal";
 
-const nutrients = [
-  { key: "protein", label: "Protein" },
-  { key: "carbs", label: "Carbs" },
-  { key: "fibre", label: "Fibre" },
-  { key: "fat", label: "Fat" },
-];
+import NutritionFields from "./NutritionFields";
+import {
+  getEnabledNutrients,
+  getAdditionalNutrients,
+  isValidPortionQuantity,
+  validateNutrition,
+} from "../utils/nutrition";
 
 const mealLabels = {
   breakfast: "Breakfast",
@@ -42,12 +41,6 @@ const emptyFood = {
   fibre: "",
   fat: "",
 };
-
-function optionalNumber(value) {
-  if (value === "" || value == null) return null;
-
-  return Number(value);
-}
 
 function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
   const [tab, setTab] = useState("foods");
@@ -132,13 +125,8 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
     };
   }, [userId]);
 
-  const enabledNutrients = nutrients.filter(
-    (nutrient) => targets[`track_${nutrient.key}`],
-  );
-
-  const additionalNutrients = nutrients.filter(
-    (nutrient) => !targets[`track_${nutrient.key}`],
-  );
+  const enabledNutrients = getEnabledNutrients(targets);
+  const additionalNutrients = getAdditionalNutrients(targets);
 
   const combinedFoods = [
     ...foods.map((item) => ({
@@ -187,27 +175,6 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
     setError("");
   }
 
-  function renderNutrientInput(nutrient) {
-    return (
-      <div className={styles.field} key={nutrient.key}>
-        <label htmlFor={`food-${nutrient.key}`}>{nutrient.label} (g)</label>
-
-        <input
-          id={`food-${nutrient.key}`}
-          type="number"
-          inputMode="decimal"
-          min="0"
-          max="99999999.99"
-          step="0.01"
-          placeholder="Optional"
-          value={food[nutrient.key]}
-          onChange={(event) => updateFood(nutrient.key, event.target.value)}
-          disabled={saving}
-        />
-      </div>
-    );
-  }
-
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -217,7 +184,7 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
 
     const amount = Number(quantity);
 
-    if (!Number.isFinite(amount) || amount <= 0 || amount > 999999) {
+    if (!isValidPortionQuantity(quantity)) {
       setError("Please enter a valid portion quantity.");
       return;
     }
@@ -245,33 +212,18 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
         return;
       }
 
-      if (
-        food.calories === "" ||
-        !Number.isFinite(Number(food.calories)) ||
-        Number(food.calories) < 0
-      ) {
-        setError("Please enter valid calories.");
+      const nutrition = validateNutrition(food);
+
+      if (nutrition.error) {
+        setError(nutrition.error);
         return;
       }
 
       foodData = {
         name: food.name.trim(),
         portion_description: food.portion_description.trim() || "1 portion",
-        calories: Number(food.calories),
-        protein: optionalNumber(food.protein),
-        carbs: optionalNumber(food.carbs),
-        fibre: optionalNumber(food.fibre),
-        fat: optionalNumber(food.fat),
+        ...nutrition.values,
       };
-
-      for (const nutrient of nutrients) {
-        const value = foodData[nutrient.key];
-
-        if (value !== null && (!Number.isFinite(value) || value < 0)) {
-          setError("Please enter valid nutritional values.");
-          return;
-        }
-      }
     } else {
       return;
     }
@@ -505,40 +457,17 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
                 />
               </div>
 
-              {enabledNutrients.length > 0 && (
-                <div className={styles.nutrientGrid}>
-                  {enabledNutrients.map(renderNutrientInput)}
-                </div>
-              )}
-
-              {additionalNutrients.length > 0 && (
-                <>
-                  <button
-                    type="button"
-                    className={styles.extraButton}
-                    onClick={() => setShowExtra((previous) => !previous)}
-                    aria-expanded={showExtra}
-                    disabled={saving}
-                  >
-                    {showExtra ? (
-                      <ChevronUp size={17} />
-                    ) : (
-                      <ChevronDown size={17} />
-                    )}
-                    Additional nutritional information
-                  </button>
-
-                  {showExtra && (
-                    <div className={styles.nutrientGrid}>
-                      {additionalNutrients.map(renderNutrientInput)}
-                    </div>
-                  )}
-                </>
-              )}
-
-              <p className={styles.note}>
-                Leave nutritional values blank if you don't know them.
-              </p>
+              <NutritionFields
+                food={food}
+                enabledNutrients={enabledNutrients}
+                additionalNutrients={additionalNutrients}
+                showExtra={showExtra}
+                setShowExtra={setShowExtra}
+                onChange={updateFood}
+                saving={saving}
+                idPrefix="food"
+                styles={styles}
+              />
 
               <label className={styles.checkboxLabel}>
                 <input

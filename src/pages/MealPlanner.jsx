@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -6,8 +5,6 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
-  ChevronUp,
   Plus,
   Pencil,
   Trash2,
@@ -42,6 +39,14 @@ import {
   parseDateKey,
 } from "../utils/dates";
 
+import NutritionFields from "../components/NutritionFields";
+import {
+  getEnabledNutrients,
+  getAdditionalNutrients,
+  isValidPortionQuantity,
+  validateNutrition,
+} from "../utils/nutrition";
+
 import styles from "./MealPlanner.module.css";
 
 const mealTypes = [
@@ -49,13 +54,6 @@ const mealTypes = [
   { value: "lunch", label: "Lunch" },
   { value: "dinner", label: "Dinner" },
   { value: "snacks", label: "Snacks" },
-];
-
-const nutrients = [
-  { key: "protein", label: "Protein" },
-  { key: "carbs", label: "Carbs" },
-  { key: "fibre", label: "Fibre" },
-  { key: "fat", label: "Fat" },
 ];
 
 const emptyFood = {
@@ -80,14 +78,6 @@ function formatWeekDate(date) {
     day: "numeric",
     month: "short",
   });
-}
-
-function optionalNumber(value) {
-  if (value == null || String(value).trim() === "") {
-    return null;
-  }
-
-  return Number(value);
 }
 
 function MealPlanner() {
@@ -214,15 +204,8 @@ function MealPlanner() {
       .includes(search.trim().toLowerCase())
   );
 
-  const enabledNutrients = nutrients.filter(
-    (nutrient) =>
-      targets?.[`track_${nutrient.key}`] ?? true
-  );
-
-  const additionalNutrients = nutrients.filter(
-    (nutrient) =>
-      !(targets?.[`track_${nutrient.key}`] ?? true)
-  );
+  const enabledNutrients = getEnabledNutrients(targets);
+  const additionalNutrients = getAdditionalNutrients(targets);
 
   const previewFood =
     source === "new" ? food : selectedFood;
@@ -390,11 +373,7 @@ function MealPlanner() {
 
     const amount = Number(quantity);
 
-    if (
-      !Number.isFinite(amount) ||
-      amount <= 0 ||
-      amount > 999999
-    ) {
+    if (!isValidPortionQuantity(amount)) {
       setError("Please enter a valid portion quantity.");
       return;
     }
@@ -431,38 +410,21 @@ function MealPlanner() {
         return;
       }
 
+      const nutrition = validateNutrition(food, {
+        caloriesRequired: false,
+      });
+
+      if (nutrition.error) {
+        setError("Please enter valid nutritional values.");
+        return;
+      }
+
       foodData = {
         name: food.name.trim(),
         portion_description:
           food.portion_description.trim() || "1 portion",
-        calories: optionalNumber(food.calories),
-        protein: optionalNumber(food.protein),
-        carbs: optionalNumber(food.carbs),
-        fibre: optionalNumber(food.fibre),
-        fat: optionalNumber(food.fat),
+        ...nutrition.values,
       };
-
-      for (const key of [
-        "calories",
-        "protein",
-        "carbs",
-        "fibre",
-        "fat",
-      ]) {
-        const value = foodData[key];
-
-        if (
-          value !== null &&
-          (
-            !Number.isFinite(value) ||
-            value < 0 ||
-            value > 99999999.99
-          )
-        ) {
-          setError("Please enter valid nutritional values.");
-          return;
-        }
-      }
 
       if (
         saveToLibrary &&
@@ -585,37 +547,6 @@ function MealPlanner() {
           a.sort_order - b.sort_order
         );
       });
-  }
-
-  function renderNutrientInput(nutrient) {
-    return (
-      <div
-        className={styles.field}
-        key={nutrient.key}
-      >
-        <label htmlFor={`planned-${nutrient.key}`}>
-          {nutrient.label} (g)
-        </label>
-
-        <input
-          id={`planned-${nutrient.key}`}
-          type="number"
-          inputMode="decimal"
-          min="0"
-          max="99999999.99"
-          step="0.01"
-          placeholder="Optional"
-          value={food[nutrient.key]}
-          onChange={(event) =>
-            updateFood(
-              nutrient.key,
-              event.target.value
-            )
-          }
-          disabled={saving}
-        />
-      </div>
-    );
   }
 
   function renderFoodLibrary() {
@@ -785,46 +716,17 @@ function MealPlanner() {
           />
         </div>
 
-        {enabledNutrients.length > 0 && (
-          <div className={styles.nutrientGrid}>
-            {enabledNutrients.map(renderNutrientInput)}
-          </div>
-        )}
-
-        {additionalNutrients.length > 0 && (
-          <>
-            <button
-              type="button"
-              className={styles.extraButton}
-              onClick={() =>
-                setShowExtra((previous) => !previous)
-              }
-              aria-expanded={showExtra}
-              disabled={saving}
-            >
-              {showExtra ? (
-                <ChevronUp size={17} />
-              ) : (
-                <ChevronDown size={17} />
-              )}
-
-              Additional nutritional information
-            </button>
-
-            {showExtra && (
-              <div className={styles.nutrientGrid}>
-                {additionalNutrients.map(
-                  renderNutrientInput
-                )}
-              </div>
-            )}
-          </>
-        )}
-
-        <p className={styles.note}>
-          Leave nutritional values blank if you
-          don't know them.
-        </p>
+        <NutritionFields
+          food={food}
+          enabledNutrients={enabledNutrients}
+          additionalNutrients={additionalNutrients}
+          showExtra={showExtra}
+          setShowExtra={setShowExtra}
+          onChange={updateFood}
+          saving={saving}
+          idPrefix="planned"
+          styles={styles}
+        />
 
         <label className={styles.checkboxLabel}>
           <input
@@ -1323,3 +1225,4 @@ function MealPlanner() {
 }
 
 export default MealPlanner;
+

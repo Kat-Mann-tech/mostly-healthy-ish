@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -25,6 +24,7 @@ import {
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { getExerciseEntries } from '../lib/diary'
+import { calculateNutritionTotals, getEnabledNutrients } from '../utils/nutrition'
 
 import {
   getToday,
@@ -70,14 +70,6 @@ const nutrients = [
     color: '#D98B9B'
   }
 ]
-
-function calculateTotal(entries, field) {
-  return entries.reduce((total, entry) => {
-    return total +
-      Number(entry[field] ?? 0) *
-      Number(entry.quantity)
-  }, 0)
-}
 
 function roundNumber(value) {
   return Math.round(value).toLocaleString('en-GB')
@@ -248,15 +240,16 @@ function Dashboard() {
     entry => entry.daily_log_id === todayLog?.id
   )
 
-  const dailyCalories = calculateTotal(
-    todayEntries,
-    'calories'
-  )
+  const dailyNutrition = calculateNutritionTotals(todayEntries)
+  const dailyCalories = dailyNutrition.calories.total ?? 0
 
   const calorieTarget = Number(targets.calories)
 
+  const enabledKeys = new Set(
+    getEnabledNutrients(targets).map(nutrient => nutrient.key)
+  )
   const enabledNutrients = nutrients.filter(
-    nutrient => targets[`track_${nutrient.key}`]
+    nutrient => enabledKeys.has(nutrient.key)
   )
 
   const hasNutrition = enabledNutrients.length > 0
@@ -318,7 +311,7 @@ function Dashboard() {
         { weekday: 'short' }
       ),
       calories: entries.length > 0
-        ? calculateTotal(entries, 'calories')
+        ? (calculateNutritionTotals(entries).calories.total ?? 0)
         : null,
       complete: Boolean(log?.is_complete)
     }
@@ -394,25 +387,11 @@ function Dashboard() {
             <h2>Nutrition</h2>
 
             {enabledNutrients.map(nutrient => {
-              const total = calculateTotal(
-                todayEntries,
-                nutrient.key
-              )
+              const { total, incomplete: hasMissingValues } =
+                dailyNutrition[nutrient.key]
 
-              const value = Number(total.toFixed(1))
-
-              const hasMissingValues =
-                todayEntries.some(
-                  entry => entry[nutrient.key] == null
-                )
-
-              const hasKnownValues =
-                todayEntries.some(
-                  entry => entry[nutrient.key] != null
-                )
-
-              const allMissing =
-                hasMissingValues && !hasKnownValues
+              const value = Number((total ?? 0).toFixed(1))
+              const allMissing = hasMissingValues && total == null
 
               return (
                 <div key={nutrient.key}>
