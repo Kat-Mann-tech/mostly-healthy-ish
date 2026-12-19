@@ -15,12 +15,12 @@ export const exerciseTypes = [
   { key: 'other', label: 'Other' }
 ]
 
-export const runningTypes = [
+const runningTypes = [
   'outdoor_run',
   'treadmill_run'
 ]
 
-export const walkingTypes = [
+const walkingTypes = [
   'outdoor_walk',
   'treadmill_walk'
 ]

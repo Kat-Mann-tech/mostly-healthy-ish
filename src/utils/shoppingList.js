@@ -84,7 +84,7 @@ function getValidCategory(category) {
 }
 
 // Format the day and meal for ingredient sources
-export function formatMealSource(entry) {
+function formatMealSource(entry) {
   const day = parseDateKey(
     entry.plan_date
   ).toLocaleDateString("en-GB", {

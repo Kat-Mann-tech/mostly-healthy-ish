@@ -4,7 +4,7 @@ import { supabase } from "./supabase";
 import { shoppingCategories } from "../utils/recipes";
 
 // Retrieve the user's ongoing shopping list
-export async function getShoppingList(userId) {
+async function getShoppingList(userId) {
   const { data, error } = await supabase
     .from("shopping_lists")
     .select("*")

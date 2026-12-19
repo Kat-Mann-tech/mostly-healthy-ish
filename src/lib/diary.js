@@ -15,7 +15,7 @@ export async function getSavedFoods(userId) {
 }
 
 // Get or create a daily log
-export async function getOrCreateDailyLog(userId, date) {
+async function getOrCreateDailyLog(userId, date) {
   const { data: existingLog, error: lookupError } =
     await supabase
       .from('daily_logs')

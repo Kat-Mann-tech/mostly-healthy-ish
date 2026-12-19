@@ -50,17 +50,8 @@ export function getRecipeCategoryLabel(value) {
   );
 }
 
-// Get a readable shopping category
-export function getShoppingCategoryLabel(value) {
-  return (
-    shoppingCategories.find(
-      (category) => category.value === value
-    )?.label ?? "Other"
-  );
-}
-
 // Scale an ingredient to the requested servings
-export function scaleIngredient(
+function scaleIngredient(
   quantity,
   originalServings,
   requestedServings
