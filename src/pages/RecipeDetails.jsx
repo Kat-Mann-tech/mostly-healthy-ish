@@ -365,9 +365,6 @@ export default function RecipeDetails() {
               <div className={styles.ingredientName}>
                 <span>{ingredient.name}</span>
 
-                {ingredient.notes && (
-                  <small>{ingredient.notes}</small>
-                )}
               </div>
 
               <strong className={styles.quantity}>

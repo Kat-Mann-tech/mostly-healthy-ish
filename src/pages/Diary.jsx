@@ -619,6 +619,7 @@ function Diary() {
 
             <section className={styles.activityCard}>
               <h2>Activity & measurements</h2>
+              <p>You better werk.</p>
 
               <div className={styles.activityRow}>
                 <div className={styles.measurementDetails}>

@@ -10,6 +10,7 @@ export const shoppingCategories = [
   { value: "fruit_veg", label: "Fruits and veg" },
   { value: "meat_fish", label: "Meats and fish" },
   { value: "dairy_eggs", label: "Dairy and eggs" },
+  { value: "chilled", label: "Chilled" },
   { value: "cupboard", label: "Cupboard" },
   { value: "drinks", label: "Drinks" },
   { value: "bakery", label: "Bakery" },
@@ -35,6 +36,8 @@ export const ingredientUnits = [
   { value: "pack", label: "Pack" },
   { value: "slice", label: "Slice" },
   { value: "sprig", label: "Sprig" },
+  { value: "bunch", label: "Bunch" },
+  { value: "rash", label: "Rash" },
   { value: "scoop", label: "Scoop" }
 ];
 

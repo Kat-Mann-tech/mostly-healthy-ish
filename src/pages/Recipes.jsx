@@ -142,6 +142,7 @@ export default function Recipes() {
       <header className={styles.pageHeader}>
         <div>
           <h1>My recipes</h1>
+          <p>That's hot.</p>
         </div>
 
         <Link

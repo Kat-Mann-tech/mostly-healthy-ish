@@ -589,22 +589,6 @@ export default function RecipeForm() {
                     </select>
                   </label>
 
-                  <label className={styles.field}>
-                    Notes (optional)
-
-                    <input
-                      type="text"
-                      placeholder="e.g. Finely chopped, to taste"
-                      value={ingredient.notes}
-                      onChange={(event) =>
-                        updateIngredient(
-                          ingredient.localId,
-                          "notes",
-                          event.target.value
-                        )
-                      }
-                    />
-                  </label>
                 </div>
               ))}
             </div>

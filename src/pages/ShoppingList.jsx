@@ -577,9 +577,6 @@ export default function ShoppingList() {
                 </span>
               )}
 
-              {source.notes && (
-                <span>{source.notes}</span>
-              )}
             </div>
 
             {source.quantity && (
@@ -1009,7 +1006,7 @@ export default function ShoppingList() {
       <header className={styles.header}>
         <div>
           <h1>Shopping list</h1>
-          <p>Stuff to buy.</p>
+          <p>Let's go shopping!</p>
         </div>
       </header>
 
@@ -1089,7 +1086,7 @@ export default function ShoppingList() {
             <div className={styles.emptyState}>
               <ShoppingBasket size={38} />
 
-              <h3>Nothing to buy yet!</h3>
+              <h3>Nothing to buy yet</h3>
 
               <p>
                 Add items as you need them, or generate

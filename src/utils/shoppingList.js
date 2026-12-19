@@ -131,7 +131,6 @@ export function prepareShoppingSelections(
       }
 
       const selection = recipeSelections.get(recipe.id);
-
       selection.portions += Number(entry.portions ?? 1);
 
       selection.meals.push({
@@ -208,15 +207,14 @@ export function generateShoppingItems(
         ingredient.unit || ""
       );
 
-      const notes = ingredient.notes?.trim() || "";
-
-      // Only combine compatible ingredients.
+      // Combine compatible ingredients by name,
+      // unit and shopping category.
+      // Preparation notes are ignored.
       // Unknown quantities remain separate from known ones.
       const key = JSON.stringify([
         normaliseName(ingredient.name),
         normalised.unit,
         category,
-        normaliseName(notes),
         normalised.quantity === null
           ? "unknown"
           : "known",
@@ -247,7 +245,6 @@ export function generateShoppingItems(
         ),
         cooking_portions: portions,
         meals: selection.meals,
-        notes,
       });
     }
   }

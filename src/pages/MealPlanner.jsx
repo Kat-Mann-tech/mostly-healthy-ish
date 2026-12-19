@@ -1113,7 +1113,6 @@ function MealPlanner() {
       <header className={styles.header}>
         <div>
           <h1>Meal planner</h1>
-          <p>What's for dinner?</p>
         </div>
 
         <Link

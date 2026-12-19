@@ -407,7 +407,6 @@ function Statistics() {
       <article className={styles.chartCard}>
         <div className={styles.chartHeader}>
           <h2>Weight trend</h2>
-          <p>That's hot.</p>
         </div>
         <div className={styles.chartFilters}>
           <button
