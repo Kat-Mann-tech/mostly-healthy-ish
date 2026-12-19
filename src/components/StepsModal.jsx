@@ -1,6 +1,7 @@
+import { useState } from 'react'
+import { Save, Trash2 } from 'lucide-react'
 
-import { useEffect, useRef, useState } from 'react'
-import { X, Save, Trash2 } from 'lucide-react'
+import Modal from './Modal'
 
 import { saveSteps } from '../lib/diary'
 import { formatDate } from '../utils/dates'
@@ -17,32 +18,12 @@ function StepsModal({
   onClose,
   onSaved
 }) {
-  const dialogRef = useRef(null)
-
   const [stepCount, setStepCount] = useState(
     steps ?? ''
   )
 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-
-    dialog.showModal()
-
-    const previousOverflow =
-      document.body.style.overflow
-
-    document.body.style.overflow = 'hidden'
-
-    return () => {
-      dialog.close()
-
-      document.body.style.overflow =
-        previousOverflow
-    }
-  }, [])
 
   const currentSteps = Math.max(
     0,
@@ -118,135 +99,105 @@ function StepsModal({
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={styles.modal}
-      aria-labelledby="steps-title"
-      onCancel={event => {
-        event.preventDefault()
-
-        if (!saving) onClose()
-      }}
+    <Modal
+      title="Log steps"
+      subtitle={formatDate(date)}
+      closeLabel="Close steps form"
+      onClose={onClose}
+      saving={saving}
+      error={error}
     >
-      <div className={styles.modalContent}>
+      <form
+        className={styles.form}
+        onSubmit={handleSave}
+      >
+        <div className={styles.field}>
+          <label htmlFor="step-count">
+            Number of steps
+          </label>
 
-        <header className={styles.header}>
-          <div>
-            <h2 id="steps-title">Log steps</h2>
-            <p>{formatDate(date)}</p>
-          </div>
+          <input
+            id="step-count"
+            type="number"
+            inputMode="numeric"
+            min="0"
+            max="2147483647"
+            step="1"
+            placeholder="e.g. 8000"
+            value={stepCount}
+            onChange={event =>
+              setStepCount(event.target.value)
+            }
+            disabled={saving}
+            required
+          />
+        </div>
 
+        <div className={styles.preview}>
+          <span>Steps to be recorded</span>
+
+          <strong className={styles.previewCalories}>
+            {stepCount === ''
+              ? '—'
+              : currentSteps.toLocaleString('en-GB')}
+          </strong>
+
+          {stepTarget > 0 && (
+            <>
+              <p className={stepStyles.target}>
+                Daily target:{' '}
+                {stepTarget.toLocaleString('en-GB')}
+                {' steps'}
+              </p>
+
+              <div
+                className={stepStyles.progressTrack}
+                role="progressbar"
+                aria-label="Daily step target"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(progress)}
+              >
+                <div
+                  className={stepStyles.progressFill}
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+
+              <p className={stepStyles.progressText}>
+                {currentSteps >= stepTarget
+                  ? 'Daily target reached!'
+                  : `${remaining.toLocaleString(
+                      'en-GB'
+                    )} steps remaining`}
+              </p>
+            </>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          className={styles.submitButton}
+          disabled={saving}
+        >
+          <Save size={19} />
+
+          {saving ? 'Saving...' : 'Save steps'}
+        </button>
+
+        {steps != null && (
           <button
             type="button"
-            className={styles.closeButton}
-            aria-label="Close steps form"
-            onClick={onClose}
+            className={weightStyles.removeButton}
+            onClick={handleRemove}
             disabled={saving}
           >
-            <X size={23} />
+            <Trash2 size={16} />
+            Remove steps entry
           </button>
-        </header>
-
-        {error && (
-          <div className={styles.error} role="alert">
-            {error}
-          </div>
         )}
-
-        <form
-          className={styles.form}
-          onSubmit={handleSave}
-        >
-
-          <div className={styles.field}>
-            <label htmlFor="step-count">
-              Number of steps
-            </label>
-
-            <input
-              id="step-count"
-              type="number"
-              inputMode="numeric"
-              min="0"
-              max="2147483647"
-              step="1"
-              placeholder="e.g. 8000"
-              value={stepCount}
-              onChange={event =>
-                setStepCount(event.target.value)
-              }
-              disabled={saving}
-              required
-            />
-          </div>
-
-          <div className={styles.preview}>
-            <span>Steps to be recorded</span>
-
-            <strong className={styles.previewCalories}>
-              {stepCount === ''
-                ? '—'
-                : currentSteps.toLocaleString('en-GB')}
-            </strong>
-
-            {stepTarget > 0 && (
-              <>
-                <p className={stepStyles.target}>
-                  Daily target:{' '}
-                  {stepTarget.toLocaleString('en-GB')}
-                  {' steps'}
-                </p>
-
-                <div
-                  className={stepStyles.progressTrack}
-                  role="progressbar"
-                  aria-label="Daily step target"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round(progress)}
-                >
-                  <div
-                    className={stepStyles.progressFill}
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
-
-                <p className={stepStyles.progressText}>
-                  {currentSteps >= stepTarget
-                    ? 'Daily target reached!'
-                    : `${remaining.toLocaleString(
-                        'en-GB'
-                      )} steps remaining`}
-                </p>
-              </>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            className={styles.submitButton}
-            disabled={saving}
-          >
-            <Save size={19} />
-
-            {saving ? 'Saving...' : 'Save steps'}
-          </button>
-
-          {steps != null && (
-            <button
-              type="button"
-              className={weightStyles.removeButton}
-              onClick={handleRemove}
-              disabled={saving}
-            >
-              <Trash2 size={16} />
-              Remove steps entry
-            </button>
-          )}
-
-        </form>
-      </div>
-    </dialog>
+      </form>
+    </Modal>
   )
 }
 

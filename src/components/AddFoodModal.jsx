@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
-  X,
   Search,
   Plus,
   ChevronDown,
@@ -18,6 +17,7 @@ import { formatDate } from "../utils/dates";
 
 import styles from "./AddFoodModal.module.css";
 import ManageFoodsModal from "./ManageFoodsModal";
+import Modal from "./Modal";
 
 const nutrients = [
   { key: "protein", label: "Protein" },
@@ -50,8 +50,6 @@ function optionalNumber(value) {
 }
 
 function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
-  const dialogRef = useRef(null);
-
   const [tab, setTab] = useState("foods");
   const [foods, setFoods] = useState([]);
   const [recipes, setRecipes] = useState([]);
@@ -76,22 +74,6 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
   const [showManageFoods, setShowManageFoods] = useState(false);
 
   const [libraryRefresh, setLibraryRefresh] = useState(0);
-
-  // Open the native modal
-  useEffect(() => {
-    const dialog = dialogRef.current;
-
-    dialog.showModal();
-
-    const previousOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      dialog.close();
-      document.body.style.overflow = previousOverflow;
-    };
-  }, []);
 
   // Retrieve the user's food library
   useEffect(() => {
@@ -334,39 +316,13 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={styles.modal}
-      aria-labelledby="add-food-title"
-      onCancel={(event) => {
-        event.preventDefault();
-
-        if (!saving) onClose();
-      }}
+    <Modal
+      title="Add food"
+      subtitle={`${mealLabels[mealType]} · ${formatDate(date)}`}
+      closeLabel="Close add food"
+      onClose={onClose}
+      saving={saving || showManageFoods}
     >
-      <div className={styles.modalContent}>
-        <header className={styles.header}>
-          <div>
-            <h2 id="add-food-title">Add food</h2>
-
-            <p>
-              {mealLabels[mealType]}
-              {" · "}
-              {formatDate(date)}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className={styles.closeButton}
-            aria-label="Close add food"
-            onClick={onClose}
-            disabled={saving}
-          >
-            <X size={23} />
-          </button>
-        </header>
-
         <div className={styles.tabs}>
           {[
             ["foods", "My foods"],
@@ -672,7 +628,6 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
             </>
           )}
         </form>
-      </div>
 
       {showManageFoods && (
         <ManageFoodsModal
@@ -685,7 +640,7 @@ function AddFoodModal({ userId, date, mealType, targets, onClose, onAdded }) {
           }}
         />
       )}
-    </dialog>
+    </Modal>
   );
 }
 

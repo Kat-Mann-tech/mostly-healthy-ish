@@ -1,6 +1,7 @@
+import { useState } from 'react'
+import { Save } from 'lucide-react'
 
-import { useEffect, useRef, useState } from 'react'
-import { X, Save } from 'lucide-react'
+import Modal from './Modal'
 
 import { saveExercise } from '../lib/diary'
 import { formatDate } from '../utils/dates'
@@ -28,8 +29,6 @@ function ExerciseModal({
   onClose,
   onSaved
 }) {
-  const dialogRef = useRef(null)
-
   const [type, setType] = useState(
     entry?.exercise_type || 'outdoor_run'
   )
@@ -72,24 +71,6 @@ function ExerciseModal({
 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-
-    dialog.showModal()
-
-    const previousOverflow =
-      document.body.style.overflow
-
-    document.body.style.overflow = 'hidden'
-
-    return () => {
-      dialog.close()
-
-      document.body.style.overflow =
-        previousOverflow
-    }
-  }, [])
 
   const showDistance = distanceTypes.includes(type)
 
@@ -202,225 +183,194 @@ function ExerciseModal({
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={styles.modal}
-      aria-labelledby="exercise-title"
-      onCancel={event => {
-        event.preventDefault()
-
-        if (!saving) onClose()
-      }}
+    <Modal
+      title={entry ? 'Edit exercise' : 'Log exercise'}
+      subtitle={formatDate(date)}
+      closeLabel="Close exercise form"
+      onClose={onClose}
+      saving={saving}
+      error={error}
     >
-      <div className={styles.modalContent}>
+      <form
+        className={styles.form}
+        onSubmit={handleSave}
+      >
 
-        <header className={styles.header}>
-          <div>
-            <h2 id="exercise-title">
-              {entry ? 'Edit exercise' : 'Log exercise'}
-            </h2>
+        <div className={styles.field}>
+          <label htmlFor="exercise-type">
+            Exercise type
+          </label>
 
-            <p>{formatDate(date)}</p>
-          </div>
-
-          <button
-            type="button"
-            className={styles.closeButton}
-            aria-label="Close exercise form"
-            onClick={onClose}
+          <select
+            id="exercise-type"
+            className={exerciseStyles.select}
+            value={type}
+            onChange={event =>
+              changeType(event.target.value)
+            }
             disabled={saving}
           >
-            <X size={23} />
-          </button>
-        </header>
+            {exerciseTypes.map(item => (
+              <option
+                key={item.key}
+                value={item.key}
+              >
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        {error && (
-          <div className={styles.error} role="alert">
-            {error}
+        {type === 'other' && (
+          <div className={styles.field}>
+            <label htmlFor="exercise-name">
+              Exercise name
+            </label>
+
+            <input
+              id="exercise-name"
+              type="text"
+              value={customName}
+              onChange={event =>
+                setCustomName(event.target.value)
+              }
+              disabled={saving}
+              required
+            />
           </div>
         )}
 
-        <form
-          className={styles.form}
-          onSubmit={handleSave}
-        >
-
+        {showDistance && (
           <div className={styles.field}>
-            <label htmlFor="exercise-type">
-              Exercise type
+            <label htmlFor="exercise-distance">
+              Distance ({distanceUnit})
             </label>
 
-            <select
-              id="exercise-type"
-              className={exerciseStyles.select}
-              value={type}
+            <input
+              id="exercise-distance"
+              type="number"
+              inputMode="decimal"
+              min={type === 'swimming' ? '1' : '0.0001'}
+              step={type === 'swimming' ? '1' : '0.0001'}
+              value={distance}
               onChange={event =>
-                changeType(event.target.value)
+                setDistance(event.target.value)
               }
               disabled={saving}
-            >
-              {exerciseTypes.map(item => (
-                <option
-                  key={item.key}
-                  value={item.key}
-                >
-                  {item.label}
-                </option>
-              ))}
-            </select>
+            />
+
+            <p className={styles.note}>
+              Optional
+            </p>
           </div>
+        )}
 
-          {type === 'other' && (
-            <div className={styles.field}>
-              <label htmlFor="exercise-name">
-                Exercise name
-              </label>
+        <h3 className={styles.sectionTitle}>
+          Duration (optional)
+        </h3>
 
-              <input
-                id="exercise-name"
-                type="text"
-                value={customName}
-                onChange={event =>
-                  setCustomName(event.target.value)
-                }
-                disabled={saving}
-                required
-              />
-            </div>
-          )}
-
-          {showDistance && (
-            <div className={styles.field}>
-              <label htmlFor="exercise-distance">
-                Distance ({distanceUnit})
-              </label>
-
-              <input
-                id="exercise-distance"
-                type="number"
-                inputMode="decimal"
-                min={type === 'swimming' ? '1' : '0.0001'}
-                step={type === 'swimming' ? '1' : '0.0001'}
-                value={distance}
-                onChange={event =>
-                  setDistance(event.target.value)
-                }
-                disabled={saving}
-              />
-
-              <p className={styles.note}>
-                Optional
-              </p>
-            </div>
-          )}
-
-          <h3 className={styles.sectionTitle}>
-            Duration (optional)
-          </h3>
-
-          <div className={exerciseStyles.durationGrid}>
-
-            <div className={styles.field}>
-              <label htmlFor="exercise-hours">
-                Hours
-              </label>
-
-              <input
-                id="exercise-hours"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                step="1"
-                value={hours}
-                onChange={event =>
-                  setHours(event.target.value)
-                }
-                disabled={saving}
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="exercise-minutes">
-                Minutes
-              </label>
-
-              <input
-                id="exercise-minutes"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                max="59"
-                step="1"
-                value={minutes}
-                onChange={event =>
-                  setMinutes(event.target.value)
-                }
-                disabled={saving}
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="exercise-seconds">
-                Seconds
-              </label>
-
-              <input
-                id="exercise-seconds"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                max="59"
-                step="1"
-                value={seconds}
-                onChange={event =>
-                  setSeconds(event.target.value)
-                }
-                disabled={saving}
-              />
-            </div>
-
-          </div>
-
-          {pace && (
-            <div className={styles.preview}>
-              <span>Average pace</span>
-
-              <strong className={styles.previewCalories}>
-                {pace}
-              </strong>
-            </div>
-          )}
+        <div className={exerciseStyles.durationGrid}>
 
           <div className={styles.field}>
-            <label htmlFor="exercise-notes">
-              Notes (optional)
+            <label htmlFor="exercise-hours">
+              Hours
             </label>
 
-            <textarea
-              id="exercise-notes"
-              className={exerciseStyles.textarea}
-              rows={3}
-              value={notes}
+            <input
+              id="exercise-hours"
+              type="number"
+              inputMode="numeric"
+              min="0"
+              step="1"
+              value={hours}
               onChange={event =>
-                setNotes(event.target.value)
+                setHours(event.target.value)
               }
               disabled={saving}
             />
           </div>
 
-          <button
-            type="submit"
-            className={styles.submitButton}
+          <div className={styles.field}>
+            <label htmlFor="exercise-minutes">
+              Minutes
+            </label>
+
+            <input
+              id="exercise-minutes"
+              type="number"
+              inputMode="numeric"
+              min="0"
+              max="59"
+              step="1"
+              value={minutes}
+              onChange={event =>
+                setMinutes(event.target.value)
+              }
+              disabled={saving}
+            />
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="exercise-seconds">
+              Seconds
+            </label>
+
+            <input
+              id="exercise-seconds"
+              type="number"
+              inputMode="numeric"
+              min="0"
+              max="59"
+              step="1"
+              value={seconds}
+              onChange={event =>
+                setSeconds(event.target.value)
+              }
+              disabled={saving}
+            />
+          </div>
+
+        </div>
+
+        {pace && (
+          <div className={styles.preview}>
+            <span>Average pace</span>
+
+            <strong className={styles.previewCalories}>
+              {pace}
+            </strong>
+          </div>
+        )}
+
+        <div className={styles.field}>
+          <label htmlFor="exercise-notes">
+            Notes (optional)
+          </label>
+
+          <textarea
+            id="exercise-notes"
+            className={exerciseStyles.textarea}
+            rows={3}
+            value={notes}
+            onChange={event =>
+              setNotes(event.target.value)
+            }
             disabled={saving}
-          >
-            <Save size={19} />
+          />
+        </div>
 
-            {saving ? 'Saving...' : 'Save exercise'}
-          </button>
+        <button
+          type="submit"
+          className={styles.submitButton}
+          disabled={saving}
+        >
+          <Save size={19} />
 
-        </form>
-      </div>
-    </dialog>
+          {saving ? 'Saving...' : 'Save exercise'}
+        </button>
+
+      </form>
+    </Modal>
   )
 }
 

@@ -1,8 +1,6 @@
-
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import {
-  X,
   Plus,
   Search,
   Pencil,
@@ -23,6 +21,7 @@ import {
 
 import styles from './AddFoodModal.module.css'
 import manageStyles from './ManageFoodsModal.module.css'
+import Modal from './Modal'
 
 const nutrients = [
   { key: 'protein', label: 'Protein' },
@@ -46,8 +45,6 @@ function ManageFoodsModal({
   targets,
   onClose
 }) {
-  const dialogRef = useRef(null)
-
   const [foods, setFoods] = useState([])
   const [search, setSearch] = useState('')
   const [view, setView] = useState('library')
@@ -59,16 +56,6 @@ function ManageFoodsModal({
   const [showExtra, setShowExtra] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-
-    dialog.showModal()
-
-    return () => {
-      dialog.close()
-    }
-  }, [])
 
   useEffect(() => {
     let active = true
@@ -312,313 +299,287 @@ function ManageFoodsModal({
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={styles.modal}
-      aria-labelledby="manage-foods-title"
-      onCancel={event => {
-        event.preventDefault()
-
-        if (!saving) onClose()
-      }}
+    <Modal
+      title={view === 'library'
+        ? 'Manage foods'
+        : editingId
+          ? 'Edit saved food'
+          : 'New saved food'}
+      subtitle="Your personal food library"
+      closeLabel="Close food library"
+      onClose={onClose}
+      saving={saving}
     >
-      <div className={styles.modalContent}>
+      {error && (
+        <div className={styles.error} role="alert">
+          {error}
+        </div>
+      )}
 
-        <header className={styles.header}>
-          <div>
-            <h2 id="manage-foods-title">
-              {view === 'library'
-                ? 'Manage foods'
-                : editingId
-                  ? 'Edit saved food'
-                  : 'New saved food'}
-            </h2>
+      {success && (
+        <div
+          className={manageStyles.success}
+          role="status"
+        >
+          {success}
+        </div>
+      )}
 
-            <p>Your personal food library</p>
-          </div>
+      {/* Food library */}
 
+      {view === 'library' && (
+        <>
           <button
             type="button"
-            className={styles.closeButton}
-            aria-label="Close food library"
-            onClick={onClose}
+            className={styles.submitButton}
+            onClick={startNewFood}
+            disabled={saving || loading}
+          >
+            <Plus size={19} />
+            New food
+          </button>
+
+          <div className={styles.searchWrapper}>
+            <Search size={19} />
+
+            <input
+              type="search"
+              aria-label="Search saved foods"
+              placeholder="Search foods..."
+              value={search}
+              onChange={event =>
+                setSearch(event.target.value)
+              }
+            />
+          </div>
+
+          <p className={manageStyles.foodCount}>
+            {filteredFoods.length}
+            {filteredFoods.length === 1
+              ? ' saved food'
+              : ' saved foods'}
+          </p>
+
+          {loading ? (
+            <p role="status">Loading your foods...</p>
+          ) : filteredFoods.length === 0 ? (
+            <div className={styles.emptyState}>
+              <Utensils size={32} />
+
+              <h3>
+                {search
+                  ? 'No matching foods'
+                  : 'No saved foods yet'}
+              </h3>
+
+              <p>
+                {search
+                  ? 'Try searching for something else.'
+                  : 'Create a food to get started.'}
+              </p>
+            </div>
+          ) : (
+            <div className={manageStyles.libraryList}>
+
+              {filteredFoods.map(item => (
+                <div
+                  className={manageStyles.libraryItem}
+                  key={item.id}
+                >
+                  <div className={manageStyles.foodInfo}>
+                    <strong>{item.name}</strong>
+
+                    <span>
+                      {Number(item.calories)} kcal
+                      {' · '}
+                      {item.portion_description}
+                    </span>
+                  </div>
+
+                  <div className={manageStyles.actions}>
+
+                    <button
+                      type="button"
+                      className={manageStyles.editButton}
+                      aria-label={`Edit ${item.name}`}
+                      title="Edit saved food"
+                      onClick={() => startEditing(item)}
+                      disabled={saving}
+                    >
+                      <Pencil size={17} />
+                    </button>
+
+                    <button
+                      type="button"
+                      className={manageStyles.deleteButton}
+                      aria-label={`Delete ${item.name}`}
+                      title="Delete saved food"
+                      onClick={() => handleDelete(item)}
+                      disabled={saving}
+                    >
+                      <Trash2 size={17} />
+                    </button>
+
+                  </div>
+                </div>
+              ))}
+
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Create or edit a saved food */}
+
+      {view === 'form' && (
+        <>
+          <button
+            type="button"
+            className={manageStyles.backButton}
+            onClick={returnToLibrary}
             disabled={saving}
           >
-            <X size={23} />
+            <ArrowLeft size={17} />
+            Back to my foods
           </button>
-        </header>
 
-        {error && (
-          <div className={styles.error} role="alert">
-            {error}
-          </div>
-        )}
-
-        {success && (
-          <div
-            className={manageStyles.success}
-            role="status"
+          <form
+            className={styles.form}
+            onSubmit={handleSave}
           >
-            {success}
-          </div>
-        )}
 
-        {/* Food library */}
-
-        {view === 'library' && (
-          <>
-            <button
-              type="button"
-              className={styles.submitButton}
-              onClick={startNewFood}
-              disabled={saving || loading}
-            >
-              <Plus size={19} />
-              New food
-            </button>
-
-            <div className={styles.searchWrapper}>
-              <Search size={19} />
+            <div className={styles.field}>
+              <label htmlFor="manage-name">
+                Food name
+              </label>
 
               <input
-                type="search"
-                aria-label="Search saved foods"
-                placeholder="Search foods..."
-                value={search}
+                id="manage-name"
+                type="text"
+                placeholder="e.g. Greek yoghurt"
+                value={food.name}
                 onChange={event =>
-                  setSearch(event.target.value)
+                  updateField('name', event.target.value)
                 }
+                disabled={saving}
+                required
               />
             </div>
 
-            <p className={manageStyles.foodCount}>
-              {filteredFoods.length}
-              {filteredFoods.length === 1
-                ? ' saved food'
-                : ' saved foods'}
-            </p>
+            <div className={styles.field}>
+              <label htmlFor="manage-portion">
+                Portion description
+              </label>
 
-            {loading ? (
-              <p role="status">Loading your foods...</p>
-            ) : filteredFoods.length === 0 ? (
-              <div className={styles.emptyState}>
-                <Utensils size={32} />
+              <input
+                id="manage-portion"
+                type="text"
+                placeholder="e.g. 100g or 1 slice"
+                value={food.portion_description}
+                onChange={event =>
+                  updateField(
+                    'portion_description',
+                    event.target.value
+                  )
+                }
+                disabled={saving}
+              />
+            </div>
 
-                <h3>
-                  {search
-                    ? 'No matching foods'
-                    : 'No saved foods yet'}
-                </h3>
+            <h3 className={styles.sectionTitle}>
+              Nutrition per portion
+            </h3>
 
-                <p>
-                  {search
-                    ? 'Try searching for something else.'
-                    : 'Create a food to get started.'}
-                </p>
-              </div>
-            ) : (
-              <div className={manageStyles.libraryList}>
+            <div className={styles.field}>
+              <label htmlFor="manage-calories">
+                Calories (kcal)
+              </label>
 
-                {filteredFoods.map(item => (
-                  <div
-                    className={manageStyles.libraryItem}
-                    key={item.id}
-                  >
-                    <div className={manageStyles.foodInfo}>
-                      <strong>{item.name}</strong>
+              <input
+                id="manage-calories"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                max="99999999.99"
+                step="0.01"
+                value={food.calories}
+                onChange={event =>
+                  updateField(
+                    'calories',
+                    event.target.value
+                  )
+                }
+                disabled={saving}
+                required
+              />
+            </div>
 
-                      <span>
-                        {Number(item.calories)} kcal
-                        {' · '}
-                        {item.portion_description}
-                      </span>
-                    </div>
-
-                    <div className={manageStyles.actions}>
-
-                      <button
-                        type="button"
-                        className={manageStyles.editButton}
-                        aria-label={`Edit ${item.name}`}
-                        title="Edit saved food"
-                        onClick={() => startEditing(item)}
-                        disabled={saving}
-                      >
-                        <Pencil size={17} />
-                      </button>
-
-                      <button
-                        type="button"
-                        className={manageStyles.deleteButton}
-                        aria-label={`Delete ${item.name}`}
-                        title="Delete saved food"
-                        onClick={() => handleDelete(item)}
-                        disabled={saving}
-                      >
-                        <Trash2 size={17} />
-                      </button>
-
-                    </div>
-                  </div>
-                ))}
-
+            {enabledNutrients.length > 0 && (
+              <div className={styles.nutrientGrid}>
+                {enabledNutrients.map(
+                  renderNutrientInput
+                )}
               </div>
             )}
-          </>
-        )}
 
-        {/* Create or edit a saved food */}
+            {additionalNutrients.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  className={styles.extraButton}
+                  aria-expanded={showExtra}
+                  onClick={() =>
+                    setShowExtra(previous => !previous)
+                  }
+                  disabled={saving}
+                >
+                  {showExtra
+                    ? <ChevronUp size={17} />
+                    : <ChevronDown size={17} />}
 
-        {view === 'form' && (
-          <>
+                  Additional nutritional information
+                </button>
+
+                {showExtra && (
+                  <div className={styles.nutrientGrid}>
+                    {additionalNutrients.map(
+                      renderNutrientInput
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+
+            <p className={styles.note}>
+              Leave nutritional values blank
+              if you don't know them.
+            </p>
+
+            <div className={manageStyles.infoBox}>
+              {editingId
+                ? 'Changes will apply to future food entries. Previous diary entries will not change.'
+                : 'This food will be saved to your library without being added to your diary.'}
+            </div>
+
             <button
-              type="button"
-              className={manageStyles.backButton}
-              onClick={returnToLibrary}
+              type="submit"
+              className={styles.submitButton}
               disabled={saving}
             >
-              <ArrowLeft size={17} />
-              Back to my foods
+              <Save size={19} />
+
+              {saving
+                ? 'Saving...'
+                : editingId
+                  ? 'Save changes'
+                  : 'Save food'}
             </button>
 
-            <form
-              className={styles.form}
-              onSubmit={handleSave}
-            >
+          </form>
+        </>
+      )}
 
-              <div className={styles.field}>
-                <label htmlFor="manage-name">
-                  Food name
-                </label>
-
-                <input
-                  id="manage-name"
-                  type="text"
-                  placeholder="e.g. Greek yoghurt"
-                  value={food.name}
-                  onChange={event =>
-                    updateField('name', event.target.value)
-                  }
-                  disabled={saving}
-                  required
-                />
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="manage-portion">
-                  Portion description
-                </label>
-
-                <input
-                  id="manage-portion"
-                  type="text"
-                  placeholder="e.g. 100g or 1 slice"
-                  value={food.portion_description}
-                  onChange={event =>
-                    updateField(
-                      'portion_description',
-                      event.target.value
-                    )
-                  }
-                  disabled={saving}
-                />
-              </div>
-
-              <h3 className={styles.sectionTitle}>
-                Nutrition per portion
-              </h3>
-
-              <div className={styles.field}>
-                <label htmlFor="manage-calories">
-                  Calories (kcal)
-                </label>
-
-                <input
-                  id="manage-calories"
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  max="99999999.99"
-                  step="0.01"
-                  value={food.calories}
-                  onChange={event =>
-                    updateField(
-                      'calories',
-                      event.target.value
-                    )
-                  }
-                  disabled={saving}
-                  required
-                />
-              </div>
-
-              {enabledNutrients.length > 0 && (
-                <div className={styles.nutrientGrid}>
-                  {enabledNutrients.map(
-                    renderNutrientInput
-                  )}
-                </div>
-              )}
-
-              {additionalNutrients.length > 0 && (
-                <>
-                  <button
-                    type="button"
-                    className={styles.extraButton}
-                    aria-expanded={showExtra}
-                    onClick={() =>
-                      setShowExtra(previous => !previous)
-                    }
-                    disabled={saving}
-                  >
-                    {showExtra
-                      ? <ChevronUp size={17} />
-                      : <ChevronDown size={17} />}
-
-                    Additional nutritional information
-                  </button>
-
-                  {showExtra && (
-                    <div className={styles.nutrientGrid}>
-                      {additionalNutrients.map(
-                        renderNutrientInput
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
-
-              <p className={styles.note}>
-                Leave nutritional values blank
-                if you don't know them.
-              </p>
-
-              <div className={manageStyles.infoBox}>
-                {editingId
-                  ? 'Changes will apply to future food entries. Previous diary entries will not change.'
-                  : 'This food will be saved to your library without being added to your diary.'}
-              </div>
-
-              <button
-                type="submit"
-                className={styles.submitButton}
-                disabled={saving}
-              >
-                <Save size={19} />
-
-                {saving
-                  ? 'Saving...'
-                  : editingId
-                    ? 'Save changes'
-                    : 'Save food'}
-              </button>
-
-            </form>
-          </>
-        )}
-
-      </div>
-    </dialog>
+    </Modal>
   )
 }
 

@@ -1,6 +1,7 @@
+import { useState } from 'react'
+import { Save, Trash2 } from 'lucide-react'
 
-import { useEffect, useRef, useState } from 'react'
-import { X, Save, Trash2 } from 'lucide-react'
+import Modal from './Modal'
 
 import { saveWeight } from '../lib/diary'
 import { formatDate } from '../utils/dates'
@@ -24,8 +25,6 @@ function WeightModal({
   onClose,
   onSaved
 }) {
-  const dialogRef = useRef(null)
-
   const hasWeight = weight != null
 
   const initialStone = hasWeight
@@ -50,24 +49,6 @@ function WeightModal({
 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-
-    dialog.showModal()
-
-    const previousOverflow =
-      document.body.style.overflow
-
-    document.body.style.overflow = 'hidden'
-
-    return () => {
-      dialog.close()
-
-      document.body.style.overflow =
-        previousOverflow
-    }
-  }, [])
 
   function getWeightKg() {
     if (unit === 'st') {
@@ -164,161 +145,129 @@ function WeightModal({
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={styles.modal}
-      aria-labelledby="weight-title"
-      onCancel={event => {
-        event.preventDefault()
-
-        if (!saving) onClose()
-      }}
+    <Modal
+      title="Log weight"
+      subtitle={formatDate(date)}
+      closeLabel="Close weight form"
+      onClose={onClose}
+      saving={saving}
+      error={error}
     >
-      <div className={styles.modalContent}>
+      <form
+        className={styles.form}
+        onSubmit={handleSave}
+      >
+        {unit === 'st' ? (
+          <>
+            <div className={weightStyles.weightGrid}>
+              <div className={styles.field}>
+                <label htmlFor="weight-stone">
+                  Stone
+                </label>
 
-        <header className={styles.header}>
-          <div>
-            <h2 id="weight-title">Log weight</h2>
-            <p>{formatDate(date)}</p>
-          </div>
+                <input
+                  id="weight-stone"
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  step="1"
+                  value={stone}
+                  onChange={event =>
+                    setStone(event.target.value)
+                  }
+                  disabled={saving}
+                  required
+                />
+              </div>
 
-          <button
-            type="button"
-            className={styles.closeButton}
-            aria-label="Close weight form"
-            onClick={onClose}
-            disabled={saving}
-          >
-            <X size={23} />
-          </button>
-        </header>
+              <div className={styles.field}>
+                <label htmlFor="weight-pounds">
+                  Pounds
+                </label>
 
-        {error && (
-          <div className={styles.error} role="alert">
-            {error}
+                <input
+                  id="weight-pounds"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  max="13.9"
+                  step="0.1"
+                  value={pounds}
+                  onChange={event =>
+                    setPounds(event.target.value)
+                  }
+                  disabled={saving}
+                  required
+                />
+              </div>
+            </div>
+
+            <p className={styles.note}>
+              Enter pounds as a decimal.
+              For example, 10st and 8.6lbs.
+            </p>
+          </>
+        ) : (
+          <div className={styles.field}>
+            <label htmlFor="weight-value">
+              Weight ({unit === 'kg' ? 'kg' : 'lb'})
+            </label>
+
+            <input
+              id="weight-value"
+              type="number"
+              inputMode="decimal"
+              min="0.1"
+              step="0.1"
+              value={weightValue}
+              onChange={event =>
+                setWeightValue(event.target.value)
+              }
+              disabled={saving}
+              required
+            />
           </div>
         )}
 
-        <form
-          className={styles.form}
-          onSubmit={handleSave}
+        <div className={styles.preview}>
+          <span>Weight to be recorded</span>
+
+          <strong className={styles.previewCalories}>
+            {previewWeight != null &&
+            previewWeight > 0
+              ? formatWeight(previewWeight, unit)
+              : '—'}
+          </strong>
+        </div>
+
+        <p className={styles.note}>
+          You can change your preferred weight
+          measurement in Profile.
+        </p>
+
+        <button
+          type="submit"
+          className={styles.submitButton}
+          disabled={saving}
         >
+          <Save size={19} />
 
-          {unit === 'st' ? (
-            <>
-              <div className={weightStyles.weightGrid}>
+          {saving ? 'Saving...' : 'Save weight'}
+        </button>
 
-                <div className={styles.field}>
-                  <label htmlFor="weight-stone">
-                    Stone
-                  </label>
-
-                  <input
-                    id="weight-stone"
-                    type="number"
-                    inputMode="numeric"
-                    min="0"
-                    step="1"
-                    value={stone}
-                    onChange={event =>
-                      setStone(event.target.value)
-                    }
-                    disabled={saving}
-                    required
-                  />
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="weight-pounds">
-                    Pounds
-                  </label>
-
-                  <input
-                    id="weight-pounds"
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    max="13.9"
-                    step="0.1"
-                    value={pounds}
-                    onChange={event =>
-                      setPounds(event.target.value)
-                    }
-                    disabled={saving}
-                    required
-                  />
-                </div>
-
-              </div>
-
-              <p className={styles.note}>
-                Enter pounds as a decimal.
-                For example, 10st and 8.6lbs.
-              </p>
-            </>
-          ) : (
-            <div className={styles.field}>
-              <label htmlFor="weight-value">
-                Weight ({unit === 'kg' ? 'kg' : 'lb'})
-              </label>
-
-              <input
-                id="weight-value"
-                type="number"
-                inputMode="decimal"
-                min="0.1"
-                step="0.1"
-                value={weightValue}
-                onChange={event =>
-                  setWeightValue(event.target.value)
-                }
-                disabled={saving}
-                required
-              />
-            </div>
-          )}
-
-          <div className={styles.preview}>
-            <span>Weight to be recorded</span>
-
-            <strong className={styles.previewCalories}>
-              {previewWeight != null &&
-              previewWeight > 0
-                ? formatWeight(previewWeight, unit)
-                : '—'}
-            </strong>
-          </div>
-
-          <p className={styles.note}>
-            You can change your preferred weight
-            measurement in Profile.
-          </p>
-
+        {hasWeight && (
           <button
-            type="submit"
-            className={styles.submitButton}
+            type="button"
+            className={weightStyles.removeButton}
+            onClick={handleRemove}
             disabled={saving}
           >
-            <Save size={19} />
-
-            {saving ? 'Saving...' : 'Save weight'}
+            <Trash2 size={16} />
+            Remove weight entry
           </button>
-
-          {hasWeight && (
-            <button
-              type="button"
-              className={weightStyles.removeButton}
-              onClick={handleRemove}
-              disabled={saving}
-            >
-              <Trash2 size={16} />
-              Remove weight entry
-            </button>
-          )}
-
-        </form>
-      </div>
-    </dialog>
+        )}
+      </form>
+    </Modal>
   )
 }
 
