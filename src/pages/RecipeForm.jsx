@@ -12,7 +12,7 @@ import {
   Save
 } from "lucide-react";
 
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import { getRecipe, saveRecipe } from "../lib/recipes";
 
 import {
@@ -57,6 +57,18 @@ const nutrients = [
 export default function RecipeForm() {
   const { user } = useAuth();
   const { recipeId } = useParams();
+  const userId = user?.id;
+
+  return (
+    <RecipeFormContent
+      key={JSON.stringify([userId, recipeId])}
+      userId={userId}
+      recipeId={recipeId}
+    />
+  );
+}
+
+function RecipeFormContent({ userId, recipeId }) {
   const navigate = useNavigate();
 
   const isEditing = Boolean(recipeId);
@@ -75,26 +87,14 @@ export default function RecipeForm() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!userId || !recipeId) return;
 
     let active = true;
 
-    setError("");
-    setLoadFailed(false);
-
-    if (!recipeId) {
-      setRecipe({ ...emptyRecipe });
-      setIngredients([createIngredient()]);
-      setLoading(false);
-      return;
-    }
-
     async function loadRecipe() {
-      setLoading(true);
-
       try {
         const data = await getRecipe(
-          user.id,
+          userId,
           recipeId
         );
 
@@ -147,7 +147,7 @@ export default function RecipeForm() {
     return () => {
       active = false;
     };
-  }, [user?.id, recipeId]);
+  }, [userId, recipeId]);
 
   function updateRecipe(field, value) {
     setRecipe((previous) => ({
@@ -190,7 +190,7 @@ export default function RecipeForm() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (saving || !user?.id || loadFailed) return;
+    if (saving || !userId || loadFailed) return;
 
     setError("");
 

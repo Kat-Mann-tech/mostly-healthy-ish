@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 
 import styles from "./Profile.module.css";
 
@@ -24,6 +24,7 @@ const nutrients = [
 
 function Profile() {
   const { user, signOut } = useAuth();
+  const userId = user?.id;
   const navigate = useNavigate();
 
   const [firstName, setFirstName] = useState("");
@@ -48,13 +49,13 @@ function Profile() {
           supabase
             .from("profiles")
             .select("first_name, weight_unit, distance_unit")
-            .eq("id", user.id)
+            .eq("id", userId)
             .single(),
 
           supabase
             .from("user_targets")
             .select("*")
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .single(),
         ]);
 
@@ -78,12 +79,12 @@ function Profile() {
       }
     }
 
-    if (user) loadProfile();
+    if (userId) loadProfile();
 
     return () => {
       active = false;
     };
-  }, [user?.id]);
+  }, [userId]);
 
   function updateTarget(field, value) {
     setTargets((previous) => ({

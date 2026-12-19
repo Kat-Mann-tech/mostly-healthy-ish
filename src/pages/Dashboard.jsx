@@ -23,7 +23,7 @@ import {
 } from 'recharts'
 
 import { supabase } from '../lib/supabase'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { getExerciseEntries } from '../lib/diary'
 
 import {

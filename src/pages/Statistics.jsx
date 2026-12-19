@@ -20,7 +20,7 @@ import {
 } from "recharts";
 
 import { supabase } from "../lib/supabase";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 
 import StatCard from "../components/StatCard";
 

@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import EditFoodModal from "../components/EditFoodModal";
 import {
   deleteFoodEntry,
@@ -84,6 +84,7 @@ function calculateTotal(entries, field) {
 
 function Diary() {
   const { user } = useAuth();
+  const userId = user?.id;
 
   const [selectedDate, setSelectedDate] = useState(getToday);
 
@@ -109,7 +110,7 @@ function Diary() {
   const [daySaving, setDaySaving] = useState(false);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
 
     let active = true;
 
@@ -122,19 +123,19 @@ function Diary() {
           supabase
             .from("user_targets")
             .select("*")
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .single(),
 
           supabase
             .from("profiles")
             .select("weight_unit, distance_unit")
-            .eq("id", user.id)
+            .eq("id", userId)
             .single(),
 
           supabase
             .from("daily_logs")
             .select("*")
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .eq("log_date", selectedDate)
             .maybeSingle(),
         ]);
@@ -158,7 +159,7 @@ function Diary() {
           const { data, error } = await supabase
             .from("food_entries")
             .select("*")
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .eq("daily_log_id", logResult.data.id)
             .order("created_at", { ascending: true });
 
@@ -166,7 +167,7 @@ function Diary() {
 
           foodEntries = data || [];
           exerciseEntries = await getExerciseEntries(
-            user.id,
+            userId,
             logResult.data.id,
           );
         }
@@ -194,7 +195,7 @@ function Diary() {
     return () => {
       active = false;
     };
-  }, [user?.id, selectedDate, refreshKey]);
+  }, [userId, selectedDate, refreshKey]);
 
   function refreshDiary() {
     setOpenMenu(null);
