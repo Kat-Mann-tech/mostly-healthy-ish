@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 
 import {
   ChevronLeft,
@@ -20,17 +20,12 @@ import {
 
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../hooks/useAuth";
-import EditFoodModal from "../components/EditFoodModal";
 import {
   deleteFoodEntry,
-  getExerciseEntries,
   deleteExercise,
   saveRestDay,
   setDayComplete,
 } from "../lib/diary";
-import WeightModal from "../components/WeightModal";
-import StepsModal from "../components/StepsModal";
-import ExerciseModal from "../components/ExerciseModal";
 
 import { getToday, addDays, formatDate } from "../utils/dates";
 
@@ -46,7 +41,14 @@ import {
 import { calculateNutritionTotals, getEnabledNutrients } from "../utils/nutrition";
 
 import styles from "./Diary.module.css";
-import AddFoodModal from "../components/AddFoodModal";
+
+import PageLoader from "../components/PageLoader";
+
+const EditFoodModal = lazy(() => import("../components/EditFoodModal"));
+const WeightModal = lazy(() => import("../components/WeightModal"));
+const StepsModal = lazy(() => import("../components/StepsModal"));
+const ExerciseModal = lazy(() => import("../components/ExerciseModal"));
+const AddFoodModal = lazy(() => import("../components/AddFoodModal"));
 
 const meals = [
   {
@@ -83,6 +85,8 @@ function Diary() {
   const [entries, setEntries] = useState([]);
 
   const [loading, setLoading] = useState(true);
+  const [settingsLoading, setSettingsLoading] = useState(true);
+  const [settingsError, setSettingsError] = useState("");
   const [error, setError] = useState("");
   const [activeMeal, setActiveMeal] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -98,92 +102,76 @@ function Diary() {
   const [exerciseSaving, setExerciseSaving] = useState(false);
   const [daySaving, setDaySaving] = useState(false);
 
+  // Preferences only need to be loaded when entering the diary or changing user.
   useEffect(() => {
     if (!userId) return;
+    let active = true;
 
+    async function loadSettings() {
+      setSettingsLoading(true);
+      setSettingsError("");
+      try {
+        const [targetsResult, profileResult] = await Promise.all([
+          supabase.from("user_targets")
+            .select("calories, protein, carbs, fibre, fat, steps, track_protein, track_carbs, track_fibre, track_fat")
+            .eq("user_id", userId).single(),
+          supabase.from("profiles")
+            .select("weight_unit, distance_unit")
+            .eq("id", userId).single(),
+        ]);
+        if (targetsResult.error) throw targetsResult.error;
+        if (profileResult.error) throw profileResult.error;
+        if (active) {
+          setTargets(targetsResult.data);
+          setProfile(profileResult.data);
+        }
+      } catch (error) {
+        if (active) setSettingsError(error.message || "Unable to load preferences.");
+      } finally {
+        if (active) setSettingsLoading(false);
+      }
+    }
+
+    loadSettings();
+    return () => { active = false; };
+  }, [userId]);
+
+  // Reload the selected day after navigation or a successful save.
+  useEffect(() => {
+    if (!userId) return;
     let active = true;
 
     async function loadDiary() {
       setLoading(true);
       setError("");
-
       try {
-        const [targetsResult, profileResult, logResult] = await Promise.all([
-          supabase
-            .from("user_targets")
-            .select("*")
-            .eq("user_id", userId)
-            .single(),
+        const { data, error } = await supabase
+          .from("daily_logs")
+          .select("*, food_entries(*), exercise_entries(*)")
+          .eq("user_id", userId)
+          .eq("log_date", selectedDate)
+          .eq("food_entries.user_id", userId)
+          .eq("exercise_entries.user_id", userId)
+          .order("created_at", { referencedTable: "food_entries", ascending: true })
+          .order("created_at", { referencedTable: "exercise_entries", ascending: true })
+          .maybeSingle();
 
-          supabase
-            .from("profiles")
-            .select("weight_unit, distance_unit")
-            .eq("id", userId)
-            .single(),
-
-          supabase
-            .from("daily_logs")
-            .select("*")
-            .eq("user_id", userId)
-            .eq("log_date", selectedDate)
-            .maybeSingle(),
-        ]);
-
-        if (targetsResult.error) {
-          throw targetsResult.error;
-        }
-
-        if (profileResult.error) {
-          throw profileResult.error;
-        }
-
-        if (logResult.error) {
-          throw logResult.error;
-        }
-
-        let foodEntries = [];
-        let exerciseEntries = [];
-
-        if (logResult.data) {
-          const { data, error } = await supabase
-            .from("food_entries")
-            .select("*")
-            .eq("user_id", userId)
-            .eq("daily_log_id", logResult.data.id)
-            .order("created_at", { ascending: true });
-
-          if (error) throw error;
-
-          foodEntries = data || [];
-          exerciseEntries = await getExerciseEntries(
-            userId,
-            logResult.data.id,
-          );
-        }
-
+        if (error) throw error;
         if (active) {
-          setTargets(targetsResult.data);
-          setProfile(profileResult.data);
-          setDailyLog(logResult.data);
-          setEntries(foodEntries);
-          setExercises(exerciseEntries);
+          const { food_entries = [], exercise_entries = [], ...log } = data || {};
+          setDailyLog(data ? log : null);
+          setEntries(food_entries);
+          setExercises(exercise_entries);
         }
       } catch (error) {
-        if (active) {
-          setError(error.message);
-        }
+        if (active) setError(error.message || "Unable to load your diary.");
       } finally {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       }
     }
 
     loadDiary();
-
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [userId, selectedDate, refreshKey]);
 
   function refreshDiary() {
@@ -317,7 +305,15 @@ function Diary() {
     setSelectedDate(date);
   }
 
-  const nutritionTotals = calculateNutritionTotals(entries);
+  const nutritionTotals = useMemo(() => calculateNutritionTotals(entries), [entries]);
+  const mealSummaries = useMemo(() => meals.map(meal => {
+    const mealEntries = entries.filter(entry => entry.meal_type === meal.key);
+    return {
+      ...meal,
+      mealEntries,
+      mealCalories: calculateNutritionTotals(mealEntries).calories.total ?? 0,
+    };
+  }), [entries]);
   const calories = nutritionTotals.calories.total ?? 0;
 
   const calorieTarget = Number(targets?.calories || 0);
@@ -394,13 +390,13 @@ function Diary() {
         </button>
       </section>
 
-      {loading ? (
+      {loading || settingsLoading ? (
         <p className={styles.status} role="status">
           Loading your diary...
         </p>
-      ) : error ? (
+      ) : error || settingsError ? (
         <div className={styles.error} role="alert">
-          {error}
+          {error || settingsError}
         </div>
       ) : (
         targets && (
@@ -488,15 +484,9 @@ function Diary() {
 
             {/* Meal sections */}
             <div className={styles.mealGrid}>
-              {meals.map((meal) => {
+              {mealSummaries.map((meal) => {
                 const Icon = meal.icon;
-
-                const mealEntries = entries.filter(
-                  (entry) => entry.meal_type === meal.key,
-                );
-
-                const mealCalories =
-                  calculateNutritionTotals(mealEntries).calories.total ?? 0;
+                const { mealEntries, mealCalories } = meal;
 
                 return (
                   <section className={styles.mealCard} key={meal.key}>
@@ -863,76 +853,78 @@ function Diary() {
         )
       )}
 
-      {activeMeal && targets && (
-        <AddFoodModal
-          userId={user.id}
-          date={selectedDate}
-          mealType={activeMeal}
-          targets={targets}
-          onClose={() => setActiveMeal(null)}
-          onAdded={() => {
-            setActiveMeal(null);
-            setLoading(true);
-            setRefreshKey((previous) => previous + 1);
-          }}
-        />
-      )}
+      <Suspense fallback={<PageLoader />}>
+        {activeMeal && targets && (
+          <AddFoodModal
+            userId={user.id}
+            date={selectedDate}
+            mealType={activeMeal}
+            targets={targets}
+            onClose={() => setActiveMeal(null)}
+            onAdded={() => {
+              setActiveMeal(null);
+              setLoading(true);
+              setRefreshKey((previous) => previous + 1);
+            }}
+          />
+        )}
 
-      {editingEntry && targets && (
-        <EditFoodModal
-          userId={user.id}
-          date={selectedDate}
-          entry={editingEntry}
-          targets={targets}
-          onClose={() => setEditingEntry(null)}
-          onUpdated={() => {
-            setEditingEntry(null);
-            refreshDiary();
-          }}
-        />
-      )}
+        {editingEntry && targets && (
+          <EditFoodModal
+            userId={user.id}
+            date={selectedDate}
+            entry={editingEntry}
+            targets={targets}
+            onClose={() => setEditingEntry(null)}
+            onUpdated={() => {
+              setEditingEntry(null);
+              refreshDiary();
+            }}
+          />
+        )}
 
-      {showWeightModal && profile && (
-        <WeightModal
-          userId={user.id}
-          date={selectedDate}
-          weight={dailyLog?.weight_kg}
-          unit={profile.weight_unit}
-          onClose={() => setShowWeightModal(false)}
-          onSaved={() => {
-            setShowWeightModal(false);
-            refreshDiary();
-          }}
-        />
-      )}
+        {showWeightModal && profile && (
+          <WeightModal
+            userId={user.id}
+            date={selectedDate}
+            weight={dailyLog?.weight_kg}
+            unit={profile.weight_unit}
+            onClose={() => setShowWeightModal(false)}
+            onSaved={() => {
+              setShowWeightModal(false);
+              refreshDiary();
+            }}
+          />
+        )}
 
-      {showStepsModal && targets && (
-        <StepsModal
-          userId={user.id}
-          date={selectedDate}
-          steps={dailyLog?.steps}
-          target={targets.steps}
-          onClose={() => setShowStepsModal(false)}
-          onSaved={() => {
-            setShowStepsModal(false);
-            refreshDiary();
-          }}
-        />
-      )}
+        {showStepsModal && targets && (
+          <StepsModal
+            userId={user.id}
+            date={selectedDate}
+            steps={dailyLog?.steps}
+            target={targets.steps}
+            onClose={() => setShowStepsModal(false)}
+            onSaved={() => {
+              setShowStepsModal(false);
+              refreshDiary();
+            }}
+          />
+        )}
 
-      {showExerciseModal && profile && (
-        <ExerciseModal
-          userId={user.id}
-          date={selectedDate}
-          unit={profile.distance_unit}
-          entry={editingExercise}
-          onClose={closeExerciseModal}
-          onSaved={() => {
-            closeExerciseModal();
-            refreshDiary();
-          }}
-        />
-      )}
+        {showExerciseModal && profile && (
+          <ExerciseModal
+            userId={user.id}
+            date={selectedDate}
+            unit={profile.distance_unit}
+            entry={editingExercise}
+            onClose={closeExerciseModal}
+            onSaved={() => {
+              closeExerciseModal();
+              refreshDiary();
+            }}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

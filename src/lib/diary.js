@@ -283,7 +283,7 @@ export async function saveSteps(
   )
 }
 
-export async function getExerciseEntries(userId, dailyLogId) {
+async function getExerciseEntries(userId, dailyLogId) {
   const { data, error } = await supabase
     .from("exercise_entries")
     .select("*")
