@@ -60,7 +60,7 @@
 .subtitle {
   text-align: center;
   font-size: 14px;
-  color: #697762;
+  color: var(--color-text-muted);
   margin-bottom: 24px;
 }
 

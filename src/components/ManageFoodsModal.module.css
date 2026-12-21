@@ -32,12 +32,12 @@
 
 .foodInfo span {
   font-size: 12px;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 .foodCount {
   font-size: 12px;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 .actions {
@@ -93,7 +93,7 @@
 
 .infoBox {
   background: #F5F4DF;
-  color: #697762;
+  color: var(--color-text-muted);
   padding: 14px;
   border-radius: 10px;
   font-size: 12px;

@@ -31,7 +31,7 @@
 
 .description {
   font-size: 13px;
-  opacity: 0.9;
+  color: inherit;
 }
 
 .white {

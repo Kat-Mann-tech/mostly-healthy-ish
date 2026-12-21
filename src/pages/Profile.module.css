@@ -18,7 +18,7 @@
 
 .pageHeader p {
   font-size: 15px;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 .form {
@@ -52,7 +52,7 @@
 
 .cardHeader p {
   font-size: 13px;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 .iconMatcha,
@@ -109,7 +109,7 @@
 
 .field .readOnly {
   background: #F4F5F0;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 .inputWrapper {
@@ -137,7 +137,7 @@
   right: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: #697762;
+  color: var(--color-text-muted);
   font-size: 14px;
   pointer-events: none;
 }
@@ -163,7 +163,7 @@
 
 .weeklyBudget p {
   font-size: 12px;
-  color: #697762;
+  color: var(--color-text-muted);
   line-height: 1.5;
 }
 
@@ -339,7 +339,7 @@
 .trackingNote {
   font-size: 12px;
   line-height: 1.6;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

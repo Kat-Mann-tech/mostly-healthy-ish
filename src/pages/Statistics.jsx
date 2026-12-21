@@ -501,7 +501,7 @@ function Statistics() {
                   tickLine={false}
                   minTickGap={25}
                   tick={{
-                    fill: "#697762",
+                    fill: "var(--color-text-muted)",
                     fontSize: 11,
                   }}
                 />
@@ -518,7 +518,7 @@ function Statistics() {
                         x={2}
                         y={y}
                         textAnchor="start"
-                        fill="#697762"
+                        fill="var(--color-text-muted)"
                         fontSize={11}
                       >
                         {unit === "st" && parts ? (

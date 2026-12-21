@@ -45,7 +45,7 @@
 }
 
 .header p {
-  color: #697762;
+  color: var(--color-text-muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -152,7 +152,7 @@
   background: transparent;
   border: none;
   padding: 4px 0;
-  color: #697762;
+  color: var(--color-text-muted);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -169,7 +169,7 @@
 .note {
   font-size: 12px;
   line-height: 1.5;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 .checkboxLabel {
@@ -200,7 +200,7 @@
   left: 13px;
   top: 50%;
   transform: translateY(-50%);
-  color: #697762;
+  color: var(--color-text-muted);
   pointer-events: none;
 }
 
@@ -260,7 +260,7 @@
 
 .foodOption span {
   font-size: 12px;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 /* Empty states */
@@ -275,7 +275,7 @@
 }
 
 .emptyState svg {
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 .emptyState h3 {
@@ -285,7 +285,7 @@
 .emptyState p {
   font-size: 13px;
   line-height: 1.6;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 .secondaryButton {
@@ -323,7 +323,7 @@
 
 .preview > span {
   font-size: 13px;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 .previewCalories {
@@ -347,7 +347,7 @@
 
 .previewNutrients span {
   font-size: 12px;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 .previewNutrients strong {
@@ -441,7 +441,7 @@
 
 .libraryToolbar > span {
   font-size: 12px;
-  color: #697762;
+  color: var(--color-text-muted);
 }
 
 .manageFoodsButton {

@@ -4,7 +4,7 @@
   --shopping-matcha: #c7d49a;
   --shopping-cherry: #b83346;
   --shopping-cream: #f5f4df;
-  --shopping-muted: #697762;
+  --shopping-muted: var(--color-text-muted);
   --shopping-border: #d6d9c3;
 
   width: 100%;

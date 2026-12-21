@@ -269,7 +269,7 @@
 .demoNotice {
   font-size: 12px;
   line-height: 1.5;
-  color: #697762;
+  color: var(--color-text-muted);
   margin-bottom: 16px;
 }
 
@@ -302,13 +302,13 @@
 .incompleteNutrition {
   display: block;
   font-size: 11px;
-  color: #697762;
+  color: var(--color-text-muted);
   margin-top: 4px;
 }
 
 .weeklyNote {
   margin: 12px 0 0;
-  color: #697762;
+  color: var(--color-text-muted);
   font-size: 12px;
   line-height: 1.5;
   text-align: center;
