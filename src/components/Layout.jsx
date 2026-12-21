@@ -1,7 +1,11 @@
+import { Suspense } from 'react'
 import { Outlet, Link } from 'react-router-dom'
+
 import Header from './Header'
 import Navigation from './Navigation'
 import Logo from './Logo'
+import PageLoader from './PageLoader'
+
 import styles from './Layout.module.css'
 
 function Layout() {
@@ -26,7 +30,9 @@ function Layout() {
 
       <main className={styles.main}>
         <div className={styles.content}>
-          <Outlet />
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>

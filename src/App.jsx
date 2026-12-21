@@ -1,63 +1,69 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import PageLoader from "./components/PageLoader";
 
-import Dashboard from "./pages/Dashboard";
-import Diary from "./pages/Diary";
-import Recipes from "./pages/Recipes";
-import Statistics from "./pages/Statistics";
-import Profile from "./pages/Profile";
-import RecipeForm from "./pages/RecipeForm";
-import RecipeDetails from "./pages/RecipeDetails";
-import MealPlanner from "./pages/MealPlanner";
-import ShoppingList from "./pages/ShoppingList";
+// Protected application pages
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Diary = lazy(() => import("./pages/Diary"));
+const Recipes = lazy(() => import("./pages/Recipes"));
+const Statistics = lazy(() => import("./pages/Statistics"));
+const Profile = lazy(() => import("./pages/Profile"));
+const RecipeForm = lazy(() => import("./pages/RecipeForm"));
+const RecipeDetails = lazy(() => import("./pages/RecipeDetails"));
+const MealPlanner = lazy(() => import("./pages/MealPlanner"));
+const ShoppingList = lazy(() => import("./pages/ShoppingList"));
 
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
+// Public authentication pages
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 function App() {
   return (
-    <Routes>
-      {/* Public authentication routes */}
-      <Route path="/login" element={<Login />} />
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        {/* Public authentication routes */}
+        <Route path="/login" element={<Login />} />
 
-      <Route path="/register" element={<Register />} />
+        <Route path="/register" element={<Register />} />
 
-      <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
-      <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
-      {/* Protected app routes */}
-      <Route element={<ProtectedRoute />}>
-        <Route element={<Layout />}>
-          <Route index element={<Dashboard />} />
+        {/* Protected app routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<Layout />}>
+            <Route index element={<Dashboard />} />
 
-          <Route path="diary" element={<Diary />} />
+            <Route path="diary" element={<Diary />} />
 
-          <Route path="recipes" element={<Recipes />} />
+            <Route path="recipes" element={<Recipes />} />
 
-          <Route path="/recipes/new" element={<RecipeForm />} />
+            <Route path="/recipes/new" element={<RecipeForm />} />
 
-          <Route path="/recipes/:recipeId/edit" element={<RecipeForm />} />
+            <Route path="/recipes/:recipeId/edit" element={<RecipeForm />} />
 
-          <Route path="/recipes/:recipeId" element={<RecipeDetails />} />
+            <Route path="/recipes/:recipeId" element={<RecipeDetails />} />
 
-          <Route path="/recipes/meal-planner" element={<MealPlanner />} />
+            <Route path="/recipes/meal-planner" element={<MealPlanner />} />
 
-          <Route path="/recipes/shopping-list" element={<ShoppingList />} />
+            <Route path="/recipes/shopping-list" element={<ShoppingList />} />
 
-          <Route path="statistics" element={<Statistics />} />
+            <Route path="statistics" element={<Statistics />} />
 
-          <Route path="profile" element={<Profile />} />
+            <Route path="profile" element={<Profile />} />
+          </Route>
         </Route>
-      </Route>
 
-      {/* Fallback route */}
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        {/* Fallback route */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
 
